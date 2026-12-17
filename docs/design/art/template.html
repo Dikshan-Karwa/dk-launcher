@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DK Launcher: three looks</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --sunset: url("{{sunset.jpg}}"); --night: url("{{night.jpg}}"); --avatar: url("{{avatar.png}}"); }
+  body { background: #05060a; color: #f3f4f8; font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; padding: 24px 14px 48px; }
+  .page { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 21px; font-weight: 700; }
+  h2 { font-size: 16px; margin: 34px 0 2px; }
+  p.note { color: #8d93a6; margin-bottom: 12px; }
+  .app { position: relative; height: 660px; border-radius: 16px; overflow: hidden; border: 1px solid #ffffff14; box-shadow: 0 24px 70px #000a; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .muted { color: #9aa1b5; }
+  .hover { transition: transform .16s ease, filter .16s ease, border-color .16s ease; cursor: pointer; }
+  .hover:hover { transform: translateY(-2px); filter: brightness(1.12); }
+  .head { width: 30px; height: 30px; border-radius: 8px; background: var(--avatar) 50% 4% / 210% no-repeat, #2a2140; }
+  .foot { font-size: 10.5px; color: #ffffff80; text-align: center; letter-spacing: .2px; }
+  .sunsetbg { background-image: var(--sunset); background-size: cover; }
+  .nightbg { background-image: var(--night); background-size: cover; }
+
+  .rail { width: 68px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0; border-right: 1px solid #ffffff10; }
+  .mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; font-size: 15px; letter-spacing: -.5px; margin-bottom: 12px; }
+  .rail .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #8d93a6; }
+  .rail .ic.on { background: #ffffff12; color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .rail .ic.last { margin-top: auto; }
+
+  /* A: Launch Deck */
+  .a { --accent: #3ee08f; background: #0d0f14; display: flex; }
+  .a .mark { background: linear-gradient(140deg, #5df3a8, #16b877); color: #04220f; }
+  .a .body { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 12px 16px 6px; gap: 12px; }
+  .top { display: flex; gap: 10px; align-items: center; }
+  .chip { display: flex; align-items: center; gap: 9px; padding: 8px 13px; border-radius: 11px; background: #ffffff0c; border: 1px solid #ffffff12; font-weight: 600; font-size: 13px; }
+  .chip.on { border-color: var(--accent); }
+  .swatch { width: 18px; height: 18px; border-radius: 5px; }
+  .push { margin-left: auto; }
+  .a .banner { position: relative; height: 340px; flex: none; border-radius: 16px; overflow: hidden; }
+  .a .banner .art { position: absolute; inset: 0; transition: transform .6s ease; }
+  .a .banner:hover .art { transform: scale(1.04); }
+  .a .banner .shade { position: absolute; inset: 0; background: linear-gradient(#0000 40%, #0d0f14d9); }
+  .bigplay { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: 330px; height: 82px; border: 0; border-radius: 16px; cursor: pointer; font-family: inherit; color: #03230f;
+             background: linear-gradient(#55eca0, #20c077); box-shadow: 0 6px 0 #11804d, 0 18px 40px #16d87f66; transition: transform .14s ease, filter .14s ease; }
+  .bigplay b { display: block; font-size: 30px; font-weight: 900; letter-spacing: 3px; line-height: 1.1; }
+  .bigplay small { font-size: 12px; font-weight: 700; opacity: .75; }
+  .bigplay:hover { transform: translateX(-50%) translateY(-2px); filter: brightness(1.08); }
+  .a .lower { flex: 1; min-height: 0; display: flex; gap: 12px; }
+  .tile { flex: 1; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #ffffff14; display: flex; flex-direction: column; justify-content: flex-end; padding: 13px 14px; }
+  .tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 20%, #070910ee); }
+  .tile > * { position: relative; }
+  .tile b { font-size: 16px; font-weight: 800; }
+  .tile span { font-size: 12px; color: #d4d8e6; }
+  .tag { position: absolute !important; top: 10px; left: 12px; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; padding: 3px 8px; border-radius: 6px; background: #000a; color: var(--accent) !important; }
+  .skinpanel { width: 232px; flex: none; border-radius: 14px; border: 1px solid #ffffff14; background: radial-gradient(circle at 50% 30%, #2f2450, #12131b 75%); position: relative; overflow: hidden; }
+  .figure { background: var(--avatar) center / contain no-repeat; aspect-ratio: .385; }
+  .skinpanel .figure { position: absolute; left: 50%; top: 10px; height: 100%; transform: translateX(-50%); }
+  .skinpanel .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 10px; background: linear-gradient(#0000, #0a0b12); text-align: center; font-weight: 700; }
+
+  /* B: Open Sky */
+  .b { --accent: #a58bff; }
+  .b .art { position: absolute; inset: 0; }
+  .b .veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, #070a1ecc, #070a1e22 45%, #05071400 70%), linear-gradient(#05071488, #0000 22%, #0000 70%, #050714cc); }
+  .glass { background: #0b0d1cb8; border: 1px solid #ffffff1f; backdrop-filter: blur(9px); border-radius: 13px; }
+  .corner { position: absolute; top: 16px; display: flex; gap: 8px; align-items: center; }
+  .sq { width: 40px; height: 40px; display: grid; place-items: center; }
+  .stack { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); width: 340px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+  .logo { font-size: 62px; font-weight: 900; line-height: 1; letter-spacing: -2px; background: linear-gradient(#fff 30%, #b9a6ff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #2b1d66) drop-shadow(0 14px 30px #7b5cff88); }
+  .word { font-size: 14px; font-weight: 800; letter-spacing: 11px; padding-left: 11px; margin-bottom: 16px; }
+  .b .play { height: 68px; border: 1px solid #ffffff55; border-radius: 15px; cursor: pointer; font-family: inherit; font-size: 26px; font-weight: 900; line-height: 1.1; letter-spacing: 4px; color: #fff; background: linear-gradient(135deg, #8f6cff, #4b8dff); box-shadow: 0 14px 40px #6d5bff77; }
+  .b .play small { display: block; font-size: 11px; letter-spacing: .3px; font-weight: 600; opacity: .85; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mbtn { height: 46px; display: flex; align-items: center; justify-content: center; gap: 9px; font-weight: 700; }
+  .dock { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; gap: 10px; padding: 9px; }
+  .dock .slot { width: 210px; display: flex; gap: 11px; align-items: center; padding: 8px 11px; border-radius: 10px; border: 1px solid #ffffff14; }
+  .dock .slot.on { border-color: var(--accent); background: #a58bff22; }
+  .thumb { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+  .b .hero-avatar { position: absolute; right: 56px; bottom: 70px; height: 340px; filter: drop-shadow(0 20px 30px #000a); }
+  .b .foot { position: absolute; left: 0; right: 0; bottom: 8px; }
+
+  /* C: Command Deck */
+  .c { --accent: #ffc443; background: #111217; display: flex; }
+  .c .mark { background: linear-gradient(140deg, #ffd864, #ff9d2e); color: #2c1700; }
+  .c .center { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  .c .headerart { position: absolute; left: 0; right: 0; top: 0; height: 300px; }
+  .c .headerart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #111217cc, #11121733 60%, #11121799), linear-gradient(#0000 35%, #111217 96%); }
+  .c .content { position: relative; flex: 1; padding: 30px 22px 0; min-height: 0; }
+  .c .hello { font-size: 30px; font-weight: 900; text-shadow: 0 3px 16px #000c; }
+  .label { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; color: #c3c8d8; margin: 112px 0 9px; text-shadow: 0 1px 6px #000; }
+  .inst { display: flex; gap: 10px; }
+  .inst > div { flex: 1; display: flex; align-items: center; gap: 11px; padding: 10px; border-radius: 13px; background: #191b23f2; border: 1px solid #ffffff14; }
+  .inst > div.on { border-color: var(--accent); background: #2a2416f2; }
+  .news { display: flex; gap: 10px; height: 224px; }
+  .c .label.second { margin-top: 18px; }
+  .side { width: 258px; flex: none; border-left: 1px solid #ffffff10; background: #15161d; display: flex; flex-direction: column; }
+  .side .stage { height: 340px; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 35%, #4a2f1a, #15161d 72%); }
+  .side .stage .figure { position: absolute; left: 50%; top: 14px; height: 340px; transform: translateX(-50%); }
+  .kv { display: flex; justify-content: space-between; padding: 9px 18px; border-top: 1px solid #ffffff0d; font-size: 13px; }
+  .bar { height: 92px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 22px 12px; border-top: 1px solid #ffffff10; background: #15161d; position: relative; }
+  .ready { display: flex; flex-direction: column; }
+  .ready b { color: #5ce59a; font-size: 13px; }
+  .launch { margin-left: auto; width: 270px; height: 62px; border: 0; cursor: pointer; font-family: inherit; font-size: 24px; font-weight: 900; letter-spacing: 4px; color: #2b1800; background: linear-gradient(100deg, #ffdb6b, #ff9a2b);
+            clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+  .c .foot { position: absolute; left: 0; right: 0; bottom: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="shirt" viewBox="0 0 24 24"><path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+  <symbol id="gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+</svg>
+<div class="page">
+  <h1>DK Launcher: pick a look</h1>
+  <p class="note">Mock-ups of the home screen with original artwork. Names and numbers are placeholders. Hover to feel the motion.</p>
+
+  <h2>A. Launch Deck</h2>
+  <p class="note">Big scenic banner, huge Play button, picture cards and your skin.</p>
+  <section class="app a">
+    <nav class="rail"><div class="mark">DK</div>
+      <div class="ic on" title="Home"><svg class="i"><use href="#home"/></svg></div>
+      <div class="ic" title="Instances"><svg class="i"><use href="#box"/></svg></div>
+      <div class="ic" title="Skins"><svg class="i"><use href="#shirt"/></svg></div>
+      <div class="ic" title="Performance"><svg class="i"><use href="#gauge"/></svg></div>
+      <div class="ic last" title="Settings"><svg class="i"><use href="#gear"/></svg></div>
+    </nav>
+    <div class="body">
+      <div class="top">
+        <div class="chip on hover"><span class="swatch sunsetbg"></span>Survival</div>
+        <div class="chip hover"><span class="swatch nightbg"></span>Max FPS</div>
+        <div class="chip hover muted">+ New</div>
+        <div class="chip push hover"><span class="head"></span>PlayerName</div>
+      </div>
+      <div class="banner">
+        <div class="art sunsetbg" style="background-position:50% 55%"></div><div class="shade"></div>
+        <button class="bigplay"><b>PLAY 1.21.11</b><small>Survival · opens the official Minecraft Launcher</small></button>
+      </div>
+      <div class="lower">
+        <div class="tile nightbg hover" style="background-position:8% 70%;background-size:240%"><span class="tag">PERFORMANCE</span><b>Balanced preset</b><span>Smooth and good looking</span></div>
+        <div class="tile sunsetbg hover" style="background-position:92% 30%;background-size:240%"><span class="tag">MODS</span><b>12 mods ready</b><span>Sodium, Lithium and more</span></div>
+        <div class="tile nightbg hover" style="background-position:90% 45%;background-size:230%"><span class="tag">SKINS</span><b>Skin studio</b><span>Upload and preview a skin</span></div>
+        <div class="skinpanel"><div class="figure" role="img" aria-label="Skin preview"></div><div class="cap">Your skin</div></div>
+      </div>
+      <div class="foot">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</div>
+    </div>
+  </section>
+
+  <h2>B. Open Sky</h2>
+  <p class="note">The whole window is the scene. Glass buttons in the middle, instances in a dock.</p>
+  <section class="app b">
+    <div class="art nightbg"></div><div class="veil"></div>
+    <div class="corner" style="left:16px"><div class="glass sq hover"><svg class="i"><use href="#gauge"/></svg></div><div class="glass sq hover"><svg class="i"><use href="#shirt"/></svg></div></div>
+    <div class="corner" style="right:16px"><div class="glass chip hover"><span class="head"></span>PlayerName</div><div class="glass sq hover"><svg class="i"><use href="#gear"/></svg></div></div>
+    <div class="stack">
+      <div class="logo">DK</div><div class="word">LAUNCHER</div>
+      <button class="play hover">PLAY<small>Survival 1.21.11 · opens the official Minecraft Launcher</small></button>
+      <div class="row2"><div class="glass mbtn hover"><svg class="i"><use href="#box"/></svg>Instances</div><div class="glass mbtn hover"><svg class="i"><use href="#shirt"/></svg>Skins</div></div>
+      <div class="row2"><div class="glass mbtn hover"><svg class="i"><use href="#gauge"/></svg>Performance</div><div class="glass mbtn hover"><svg class="i"><use href="#gear"/></svg>Settings</div></div>
+    </div>
+    <div class="figure hero-avatar" role="img" aria-label="Skin preview"></div>
+    <div class="glass dock">
+      <div class="slot on hover"><span class="thumb sunsetbg"></span><div><b>Survival</b><div class="muted">Balanced</div></div></div>
+      <div class="slot hover"><span class="thumb nightbg"></span><div><b>Max FPS</b><div class="muted">Max FPS</div></div></div>
+      <div class="slot hover"><span class="thumb" style="display:grid;place-items:center;border:1px dashed #fff5;font-size:22px">+</span><div><b>New</b><div class="muted">Instance</div></div></div>
+    </div>
+    <div class="foot">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</div>
+  </section>
+
+  <h2>C. Command Deck</h2>
+  <p class="note">Dashboard with everything visible and a launch bar that is always in the same place.</p>
+  <section class="app c">
+    <nav class="rail"><div class="mark">DK</div>
+      <div class="ic on"><svg class="i"><use href="#home"/></svg></div>
+      <div class="ic"><svg class="i"><use href="#box"/></svg></div>
+      <div class="ic"><svg class="i"><use href="#shirt"/></svg></div>
+      <div class="ic"><svg class="i"><use href="#gauge"/></svg></div>
+      <div class="ic last"><svg class="i"><use href="#gear"/></svg></div>
+    </nav>
+    <div class="center">
+      <div style="flex:1;display:flex;min-height:0">
+        <div class="center">
+          <div class="headerart sunsetbg" style="background-position:50% 45%"></div>
+          <div class="content">
+            <div class="hello">Welcome back, PlayerName</div>
+            <div class="label">YOUR INSTANCES</div>
+            <div class="inst">
+              <div class="on hover"><span class="thumb sunsetbg"></span><div><b>Survival</b><div class="muted">1.21.11 · Fabric</div></div></div>
+              <div class="hover"><span class="thumb nightbg"></span><div><b>Max FPS</b><div class="muted">1.21.11 · Fabric</div></div></div>
+            </div>
+            <div class="label second">DISCOVER</div>
+            <div class="news">
+              <div class="tile nightbg hover" style="background-position:50% 30%"><span class="tag">SKINS</span><b>New look?</b><span>Try a skin before you use it</span></div>
+              <div class="tile sunsetbg hover" style="background-position:0% 80%;background-size:220%"><span class="tag">SPEED</span><b>Max FPS preset</b><span>Fewer particles, shorter view</span></div>
+            </div>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="stage"><div class="figure" role="img" aria-label="Skin preview"></div></div>
+          <div class="kv"><span class="muted">Instance</span><b>Survival</b></div>
+          <div class="kv"><span class="muted">Mods</span><b>12</b></div>
+          <div class="kv"><span class="muted">Memory</span><b>4 GB</b></div>
+        </aside>
+      </div>
+      <div class="bar">
+        <div class="chip"><span class="swatch sunsetbg"></span>Survival · 1.21.11 ▾</div>
+        <div class="ready"><b>● Ready</b><span class="muted">Opens the official Minecraft Launcher</span></div>
+        <button class="launch hover">LAUNCH</button>
+        <div class="foot">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

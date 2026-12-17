@@ -1,0 +1,24 @@
+{
+  "minecraftVersion": "1.21.11",
+  "loader": "fabric",
+  "fabricLoaderVersion": "0.20.1",
+  "javaMajorVersion": 21,
+  "optionsDataVersion": 4671,
+  "discordAppId": "1582836418911281256",
+  "discordLinks": { "website": "https://dk-launcher.pages.dev", "server": "https://discord.gg/95zKzddQXt" },
+  "skinServiceUrl": "https://dk-launcher-skins.dk-launcher-skins.workers.dev",
+  "modrinthMods": {
+    "core": [
+      "fabric-api",
+      "sodium",
+      "lithium",
+      "ferrite-core",
+      "immediatelyfast",
+      "entityculling",
+      "moreculling",
+      "dynamic-fps"
+    ],
+    "settings": ["sodium-extra", "reeses-sodium-options", "modmenu"],
+    "skins": ["customskinloader"]
+  }
+}

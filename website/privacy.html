@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy note | DK Launcher</title>
+  <meta name="description" content="What DK Launcher stores, where, and which services it contacts.">
+  <meta name="theme-color" content="#05080a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DK Launcher">
+  <meta property="og:title" content="Privacy note | DK Launcher">
+  <meta property="og:description" content="What DK Launcher stores, where, and which services it contacts.">
+  <meta property="og:image" content="/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="DK Launcher, home">
+      <img src="assets/img/logo-96.webp" width="40" height="40" alt="">
+      <span>DK Launcher</span>
+    </a>
+    <nav class="nav__links" id="navlinks" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#mod">In-game mod</a>
+      <a href="index.html#skins">Skins</a>
+      <a href="index.html#status">Status</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="owner.html">About</a>
+      <a class="btn btn--sm btn--discord nav__cta" href="https://discord.gg/95zKzddQXt" rel="noopener" target="_blank">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15 15 0 0 0-6 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.4 16.8a16.7 16.7 0 0 0 5 2.6l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a11.8 11.8 0 0 0 11.6 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a16.6 16.6 0 0 0 5-2.6c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+        Join the Discord
+      </a>
+    </nav>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="navlinks">
+      <span class="sr-only">Menu</span>
+      <span class="burger" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<article class="page">
+  <div class="wrap wrap--narrow prose">
+    <p class="eyebrow">Privacy</p>
+    <h1>Privacy note</h1>
+    <p class="section__lead">What DK Launcher keeps, where, and what it talks to. Written to be read, not to hide things.</p>
+    <p class="note">DK Launcher is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.</p>
+
+    <h2>This website</h2>
+    <p>This website sets no cookies, uses no analytics or trackers, and loads nothing from other sites. It is hosted on Cloudflare Pages, which may keep standard server logs under its own terms.</p>
+
+    <h2>On your computer</h2>
+    <ul>
+      <li>To notice that one of its games is running (for Stop, the play timer and hiding), the launcher reads the command lines of Java programs on your computer. They are not sent anywhere.</li>
+      <li>If you turn on <b>Start with Windows</b>: one start-up entry for your Windows user.</li>
+      <li>Settings, instances, your chosen skin and the launcher log, in <code>%APPDATA%\DK Launcher</code>. Logs are not uploaded anywhere.</li>
+      <li>If you make a skin account: a sign-in token, encrypted by Windows. Your password is never saved.</li>
+    </ul>
+
+    <h2>On our server (only if you make a skin account)</h2>
+    <ul>
+      <li>Your username.</li>
+      <li>A scrambled form of your password that cannot be turned back into it.</li>
+      <li>Your email address, only if you add and confirm one.</li>
+      <li>The link to your skin on Mojang's texture server, and whether it has thin arms. We do not store the image.</li>
+      <li>Hashed sign-in tokens and one-time codes.</li>
+      <li>Scrambled (hashed) network addresses, to limit repeated wrong tries.</li>
+      <li>A scrambled (hashed) ID of your computer, made from the Windows machine ID, to allow at most 3 accounts per computer.</li>
+    </ul>
+    <p>Deleting your account removes your username, email, skin link and sessions. Server request logs are kept by Cloudflare under its own terms.</p>
+
+    <h2>Skin sites asked by the skin mod</h2>
+    <p>In game, CustomSkinLoader looks up the names of players you see. After our own sources it asks its default sites, including Mojang, LittleSkin, BlessingSkin, Ely.by, TLauncher, GlitchlessGames, MinecraftCapes, OptiFine and CloakPlus. Some of these use unencrypted connections.</p>
+
+    <h2>Other services the launcher contacts</h2>
+    <ul>
+      <li><b>Discord</b>, only if the Discord app is open and <b>Settings &gt; Discord status</b> is on: that you are in DK Launcher, or in game with the Minecraft version and Fabric or Vanilla. If you also turn on <b>Show server address</b> (off by default), the domain name of the server you are on, never an IP address or port.</li>
+      <li><b>Mojang</b>: the list of game versions, the game downloads made by the official launcher, and checking that a username is not a real Minecraft account.</li>
+      <li><b>Modrinth and FabricMC</b>: to download mods and the mod loader, and to list versions. What you type in the mod search goes to Modrinth.</li>
+      <li><b>MineSkin</b>: your skin image, when you press Upload, so it can be hosted by Mojang.</li>
+      <li><b>Cloudflare</b> (our download address): the launcher asks it for the newest version of itself about every 6 hours while it is open, and downloads updates from there. The Download button on this website uses it too. It hands out the installer files we publish on GitHub. Cloudflare sees your IP address, as any website does.</li>
+      <li><b>Google</b>: your email address, when we send you a code, and the username you pick when you create an account or change your name, because our Google script is what asks Mojang about it.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: ask on our <a href="https://discord.gg/95zKzddQXt" rel="noopener" target="_blank">Discord server</a>.</p>
+  </div>
+</article>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <a class="brand" href="index.html"><img src="assets/img/logo-96.webp" width="40" height="40" alt="" loading="lazy"><span>DK Launcher</span></a>
+      <p>A launcher for Minecraft: Java Edition, made for Windows. Early build.</p>
+    </div>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#mod">In-game mod</a>
+      <a href="index.html#skins">Skins</a>
+      <a href="index.html#status">Status</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="owner.html">About the founder</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://discord.gg/95zKzddQXt" rel="noopener" target="_blank">Discord</a>
+    </nav>
+  </div>
+  <div class="wrap footer__legal">
+    <p class="footer__disclaimer">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+    <p>Minecraft is a trademark of Mojang. DK Launcher is an independent project and is not affiliated with Mojang, Microsoft, Modrinth, FabricMC or Discord.</p>
+    <p>This website sets no cookies, uses no analytics or trackers, and loads nothing from other sites.</p>
+    <p>&copy; 2026 DK Launcher</p>
+  </div>
+</footer>
+</body>
+</html>

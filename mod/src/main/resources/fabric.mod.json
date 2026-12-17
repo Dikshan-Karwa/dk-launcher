@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "dklauncher",
+  "version": "${version}",
+  "name": "DK Launcher",
+  "description": "DK Launcher's title screen, loading screen and on-screen info (FPS, coordinates and more). Display only. Not an official Minecraft product.",
+  "authors": ["DK Launcher"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/dklauncher/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["dk.launcher.mod.DkClient"] },
+  "mixins": ["dklauncher.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "${minecraft}", "java": ">=${java}", "${fabricApi}": "*" }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+release/
+build/
+.gradle/
+mod/run/
+mod/run-*/
+.wrangler/
+.dev.vars
