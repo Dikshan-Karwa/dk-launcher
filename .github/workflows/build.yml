@@ -1,0 +1,84 @@
+# Builds DK Launcher from this source on GitHub's own Windows machines: the mod for every
+# supported Minecraft version, the checks, and the unsigned installer.
+# The installer is uploaded as an artifact. Signing (SignPath) is added after the project is
+# approved: see "Signing" at the end of this file.
+name: Build installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths:
+      - 'launcher/**'
+      - 'mod/**'
+      - 'shared/**'
+      - 'game.config.json'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build our mod for every supported version
+        shell: pwsh
+        run: ./mod/build-all.ps1
+
+      - name: Install the launcher's packages
+        working-directory: launcher
+        run: npm ci
+
+      - name: Check types
+        working-directory: launcher
+        run: npm run typecheck
+
+      - name: Run the tests
+        working-directory: launcher
+        run: npm test
+
+      - name: Build the installer
+        working-directory: launcher
+        run: npm run dist
+
+      - name: Show what was built
+        shell: pwsh
+        run: |
+          Get-ChildItem launcher/release -File | Select-Object Name, Length
+          Get-FileHash launcher/release/DK-Launcher-Setup-*.exe -Algorithm SHA256 | Format-List
+
+      - name: Keep the unsigned installer
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: |
+            launcher/release/DK-Launcher-Setup-*.exe
+            launcher/release/DK-Launcher-Setup-*.exe.blockmap
+            launcher/release/latest.yml
+          if-no-files-found: error
+          retention-days: 30
+
+      # Signing: after SignPath Foundation approves the project, a step using
+      # signpath/github-action-submit-signing-request@v3 goes here. It needs the secret
+      # SIGNPATH_API_TOKEN and the organization, project and policy names SignPath gives us.
+      # The signed installer changes the file's hash, so latest.yml must be rewritten from the
+      # signed file before a release is published.
