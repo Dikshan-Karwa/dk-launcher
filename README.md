@@ -94,5 +94,11 @@ include any Mojang artwork.
 
 ## Code signing policy
 
-Releases are not code-signed yet. We plan to apply for free code signing for open-source
-projects, and this section will describe how releases are signed once that is approved.
+Releases are not code-signed yet. We are applying to SignPath Foundation. Once accepted: free code
+signing provided by [SignPath.io](https://signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Dikshan Karwa](https://github.com/Dikshan-Karwa)
+- Approvers: [Dikshan Karwa](https://github.com/Dikshan-Karwa)
+- Privacy policy: [privacy note](https://dk-launcher.pages.dev/privacy.html)
+- Full policy: https://dk-launcher.pages.dev/code-signing.html

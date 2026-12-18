@@ -7,6 +7,7 @@ The public website for DK Launcher. Plain files: no build step, no npm, nothing 
 - `index.html` - the main page
 - `owner.html` - the About / founder page
 - `privacy.html` - the privacy note (same facts as `docs/privacy.md`)
+- `code-signing.html` - the code signing policy (SignPath asks for it)
 - `404.html` - shown when a page does not exist
 - `assets/css/site.css` - all the styling
 - `assets/js/site.js` - the small animations and the interactive parts
