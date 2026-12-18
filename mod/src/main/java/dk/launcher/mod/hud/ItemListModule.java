@@ -21,7 +21,15 @@ final class ItemListModule extends HudModule {
 
     private List<ItemStack> shown(Minecraft client, boolean sample) {
         List<ItemStack> now = this.stacks.apply(client).stream().filter(stack -> !stack.isEmpty()).toList();
-        return now.isEmpty() && sample ? this.sampleStacks.apply(client) : now;
+        if (now.isEmpty() && sample) {
+            try {
+                return this.sampleStacks.apply(client);
+            } catch (RuntimeException notReady) {
+                // Before a world is loaded, newer versions cannot build item stacks yet: show nothing.
+                return List.of();
+            }
+        }
+        return now;
     }
 
     private static String label(ItemStack stack) {

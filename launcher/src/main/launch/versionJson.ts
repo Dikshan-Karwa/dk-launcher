@@ -37,6 +37,8 @@ export interface Version {
   assets?: string;
   assetIndex?: Download & { id: string; totalSize?: number };
   javaMajorVersion?: number;
+  /** Mojang's name for the Java this version wants, for example java-runtime-delta. */
+  javaComponent?: string;
   clientDownload?: Download;
   logging?: { argument: string; file: Download & { id: string } };
   libraries: Library[];
@@ -94,6 +96,7 @@ export function parseVersion(source: string | Json): Version {
     assets: text(json['assets']),
     assetIndex: json['assetIndex'] as Version['assetIndex'],
     javaMajorVersion: Number(object(json['javaVersion'])['majorVersion']) || undefined,
+    javaComponent: text(object(json['javaVersion'])['component']),
     clientDownload: client,
     logging: logging['argument'] && logging['file']
       ? { argument: String(logging['argument']), file: logging['file'] as Download & { id: string } }

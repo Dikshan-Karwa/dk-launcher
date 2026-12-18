@@ -43,6 +43,12 @@ public final class TitleLayout {
         replace(widgets, ours, "menu.quit", "Quit Game", left, y + 104, WIDE, 20);
         replace(widgets, ours, "options.language", "Language", 6, 6, 62, 18);
         replace(widgets, ours, "options.accessibility", "Accessibility", 72, 6, 80, 18);
+        // Newer versions add a Friends icon button of their own. It does not fit our layout, so it is hidden.
+        for (AbstractWidget widget : widgets) {
+            if (widget.getClass().getSimpleName().equals("FriendsButton")) {
+                widget.visible = false;
+            }
+        }
         widgets.addAll(ours);
     }
 

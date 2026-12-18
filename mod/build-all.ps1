@@ -3,6 +3,13 @@
 # Java writes a note to the error stream, so failures are judged by the exit code instead.
 $ErrorActionPreference = 'Continue'
 $versions = [ordered]@{
+    '26.4.1'  = '0.169.5+26.4.1'
+    '26.4'    = '0.169.4+26.4'
+    '26.3'    = '0.169.4+26.3'
+    '26.2'    = '0.161.2+26.2'
+    '26.1.2'  = '0.155.5+26.1.2'
+    '26.1.1'  = '0.145.4+26.1.1'
+    '26.1'    = '0.145.1+26.1'
     '1.21.11' = '0.141.7+1.21.11'
     '1.21.10' = '0.138.4+1.21.10'
     '1.21.9'  = '0.134.1+1.21.9'
@@ -32,10 +39,15 @@ $versions = [ordered]@{
 New-Item -ItemType Directory -Force "$PSScriptRoot\.gradle\tmp" | Out-Null
 $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$PSScriptRoot\.gradle\tmp"
 $out = "$PSScriptRoot\..\launcher\resources\mods"
+$modVersion = ((Get-Content "$PSScriptRoot\gradle.properties" | Where-Object { $_ -like 'mod_version=*' }) -split '=')[1].Trim()
 New-Item -ItemType Directory -Force $out | Out-Null
+# 26.x needs Java 25 and a newer Loom. Set DK_JDK25 to a Java 25 folder if your own Gradle settings pin another Java.
+$jdkArg = @()
+if ($env:DK_JDK25) { $jdkArg = @("-Dorg.gradle.java.home=$($env:DK_JDK25)".Replace('\', '/')) }
 foreach ($version in $versions.Keys) {
-    & "$PSScriptRoot\gradlew.bat" -p $PSScriptRoot build -q "-Pminecraft_version=$version" "-Pfabric_api_version=$($versions[$version])"
+    $loom = if ($version -like '26.*') { '1.20.2' } else { '1.17-SNAPSHOT' }
+    & "$PSScriptRoot\gradlew.bat" -p $PSScriptRoot build -q "-Pminecraft_version=$version" "-Pfabric_api_version=$($versions[$version])" "-Ploom_version=$loom" @jdkArg
     if ($LASTEXITCODE -ne 0) { throw "Build for $version failed." }
-    Copy-Item "$PSScriptRoot\build\libs\dklauncher-mc$version-0.1.0.jar" "$out\dklauncher-$version.jar" -Force
+    Copy-Item "$PSScriptRoot\build\libs\dklauncher-mc$version-$modVersion.jar" "$out\dklauncher-$version.jar" -Force
     Write-Host "Built $version"
 }

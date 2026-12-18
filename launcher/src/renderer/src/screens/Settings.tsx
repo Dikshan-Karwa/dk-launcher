@@ -110,8 +110,9 @@ export function Settings({ info, state, run, showLog }: ScreenProps & { showLog:
         </Panel>
         <Panel title="Java">
           <p className="mb-3 select-text break-all text-sm text-muted">
-            {settings.javaPath ?? 'Automatic: the official launcher picks the right Java (required for offline mode).'}
-            {settings.javaPath ? ` Only used for ${info.minecraftVersion} instances.` : ''}
+            {settings.javaPath ??
+              'Automatic: each Minecraft version gets the Java Mojang names for it (1.21.11 uses Java 21, 26.x uses Java 25). It downloads once, about 100 MB, and they sit side by side.'}
+            {settings.javaPath ? ' Used only for Minecraft versions that need exactly this Java; every other version gets the right Java automatically.' : ''}
           </p>
           <div className="flex gap-2">
             <Button onClick={() => run(() => window.launcher.chooseJava())}>Choose javaw.exe</Button>

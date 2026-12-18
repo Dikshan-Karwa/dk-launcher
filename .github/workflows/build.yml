@@ -32,10 +32,12 @@ jobs:
           cache: npm
           cache-dependency-path: launcher/package-lock.json
 
-      - uses: actions/setup-java@v4
+      # One Java 25 for all of it: Minecraft 26.x needs it, and it builds the older versions too
+      # (each mod jar is compiled for the Java level its game version runs on).
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -46,6 +48,11 @@ jobs:
       - name: Install the launcher's packages
         working-directory: launcher
         run: npm ci
+
+      # The electron package does not fetch its program files by itself.
+      - name: Download Electron
+        working-directory: launcher
+        run: node node_modules/electron/install.js
 
       - name: Check types
         working-directory: launcher

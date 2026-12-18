@@ -34,6 +34,7 @@ public final class DkClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        dk.launcher.mod.ui.WindowIcon.install();
         KeyMapping menu = key("key.dklauncher.menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         for (HudModule module : HudModules.ALL) {
             if (module.defaultKey != 0) {

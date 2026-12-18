@@ -38,7 +38,8 @@ MinecraftCapes, OptiFine and CloakPlus. Some of these use unencrypted connection
   the official launcher.
 - Modrinth and FabricMC: to download mods and the mod loader, and to list versions. What you
   type in the mod search goes to Modrinth.
-- Mojang: the list of game versions.
+- Mojang: the list of game versions, and in offline mode the Java for the game (about 100 MB,
+  kept in `%APPDATA%\DK Launcher\runtime`).
 - MineSkin: your skin image, when you press Upload, so it can be hosted by Mojang.
 - Cloudflare (our download address): the launcher asks it for the newest version of itself about
   every 6 hours while it is open, and downloads updates from there; the website's Download button

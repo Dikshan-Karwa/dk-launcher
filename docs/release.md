@@ -41,6 +41,7 @@ To publish a new version:
    `DK-Launcher-Setup-0.1.1.exe`, `DK-Launcher-Setup-0.1.1.exe.blockmap` and `latest.yml`.
    Leave "pre-release" unticked. Without `latest.yml` nobody is offered the update.
 
-Installers are unsigned, so Windows SmartScreen warns on each new version. Not tested yet: a
-real update from one published release to the next (needs two releases). Files over 10 MB
-cannot be sent through the browser tool, so the upload is done by hand.
+After publishing, the download address can show the old `latest.yml` for up to about 10 minutes.
+Installers are unsigned, so Windows SmartScreen warns on each new version. Real updates between
+published releases have worked (0.1.0 to 0.1.1, then to 0.1.2). Files over 10 MB cannot be sent
+through the browser tool, so the upload is done by hand.

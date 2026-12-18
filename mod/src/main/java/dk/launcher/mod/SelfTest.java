@@ -79,7 +79,9 @@ public final class SelfTest {
                 int left = client.screen.width / 2 - 90;
                 int y = Math.max(10, client.screen.height / 2 - 100) + 62;
                 click(client, left + 40, y + 86);
-                check("Options button opens the game's options", client.screen instanceof OptionsScreen);
+            }
+            case 47 -> {
+                check("Options button opens the game's options ", client.screen instanceof OptionsScreen);
                 client.screen.onClose();
             }
             case 50 -> {

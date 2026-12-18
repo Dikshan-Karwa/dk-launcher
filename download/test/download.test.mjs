@@ -34,12 +34,30 @@ describe('installerName', () => {
 describe('worker', () => {
   it('sends the home path to the installer named in latest.yml', async () => {
     globalThis.fetch = async (url) => {
-      assert.equal(String(url), 'https://github.com/Dikshan-Karwa/dk-launcher-releases/releases/latest/download/latest.yml');
+      assert.match(String(url), /^https:\/\/github\.com\/Dikshan-Karwa\/dk-launcher-releases\/releases\/latest\/download\/latest\.yml\?at=\d+$/);
       return new Response('path: DK-Launcher-Setup-0.2.0.exe\n');
     };
     const response = await worker.fetch(new Request('https://dl.example/'));
     assert.equal(response.status, 302);
     assert.equal(response.headers.get('Location'), '/DK-Launcher-Setup-0.2.0.exe');
+  });
+  it('asks for latest.yml under a new address every five minutes', async () => {
+    const seen = [];
+    globalThis.fetch = async (url) => {
+      seen.push(String(url));
+      return new Response('version: 1\n');
+    };
+    const now = Date.now;
+    try {
+      for (const at of [1_000_000_200_000, 1_000_000_250_000, 1_000_000_500_000]) {
+        Date.now = () => at;
+        await worker.fetch(new Request('https://dl.example/latest.yml'));
+      }
+    } finally {
+      Date.now = now;
+    }
+    assert.equal(seen[0], seen[1]);
+    assert.notEqual(seen[1], seen[2]);
   });
   it('says so when latest.yml cannot be read', async () => {
     globalThis.fetch = async () => new Response('x', { status: 500 });
@@ -54,7 +72,7 @@ describe('worker', () => {
     const response = await worker.fetch(new Request('https://dl.example/DK-Launcher-Setup-0.1.0.exe', { headers: { Range: 'bytes=0-2' } }));
     assert.equal(response.status, 206);
     assert.equal(await response.text(), 'abc');
-    assert.equal(seen.url, 'https://github.com/Dikshan-Karwa/dk-launcher-releases/releases/latest/download/DK-Launcher-Setup-0.1.0.exe');
+    assert.equal(seen.url, 'https://github.com/Dikshan-Karwa/dk-launcher-releases/releases/download/v0.1.0/DK-Launcher-Setup-0.1.0.exe');
     assert.equal(seen.range, 'bytes=0-2');
     assert.equal(seen.status['302'], -1);
     assert.equal(seen.status['404'], -1);

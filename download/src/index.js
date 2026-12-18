@@ -4,8 +4,9 @@
 // It only ever serves our own release files: no other address can be reached through it.
 
 const REPO = 'Dikshan-Karwa/dk-launcher-releases';
-const UPSTREAM = `https://github.com/${REPO}/releases/latest/download/`;
-const INSTALLER = /^DK-Launcher-Setup-[0-9][0-9A-Za-z.-]*\.exe(\.blockmap)?$/;
+const RELEASES = `https://github.com/${REPO}/releases`;
+const UPSTREAM = `${RELEASES}/latest/download/`;
+const INSTALLER = /^DK-Launcher-Setup-([0-9][0-9A-Za-z.-]*)\.exe(\.blockmap)?$/;
 const FIVE_MINUTES = 300;
 const ONE_DAY = 86400;
 
@@ -43,7 +44,15 @@ function upstream(name, ttl, request) {
   if (range) {
     headers.set('Range', range);
   }
-  return fetch(UPSTREAM + name, {
+  // latest.yml keeps its name from release to release, and Cloudflare was seen serving the first
+  // release's copy for a day, well past its time. A new address every few minutes means an old copy
+  // cannot be reused. GitHub ignores the query.
+  const fresh = name === 'latest.yml' ? `?at=${Math.floor(Date.now() / (ttl * 1000))}` : '';
+  // Installers and blockmaps come from their own release (tag v<version>), so an installed copy can still
+  // get its own old blockmap and download only what changed.
+  const version = INSTALLER.exec(name)?.[1];
+  const address = version ? `${RELEASES}/download/v${version}/${name}` : UPSTREAM + name + fresh;
+  return fetch(address, {
     headers,
     cf: {
       cacheEverything: true,

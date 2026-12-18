@@ -32,7 +32,7 @@ interface AssetIndexFile {
   objects?: Record<string, AssetIndexEntry>;
 }
 
-function loadMergedVersion(rootDir: string, versionId: string): Version {
+export function loadMergedVersion(rootDir: string, versionId: string): Version {
   const childPath = join(rootDir, 'versions', versionId, `${versionId}.json`);
   if (!existsSync(childPath)) {
     throw new Error(`Missing local version file for ${versionId}. Connect to the internet once to install it.`);

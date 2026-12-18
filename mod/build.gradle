@@ -1,13 +1,26 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    // 1.21.11 and older are obfuscated, so they need the remapping plugin. 26.1 and newer are not, and
+    // use the plain one. Both are put on the class path here and one is applied below.
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 }
+
+def upTo = { String... versions -> versions.contains(project.minecraft_version) }
+// 26.1 and newer: no obfuscation, no mappings, and they need Java 25.
+def unobf = upTo('26.1', '26.1.1', '26.1.2', '26.2', '26.3', '26.4', '26.4.1')
+// 26.1 to 26.3 still hand screens the mouse and frame time as arguments; 26.4 asks the drawing object.
+def unobfA = upTo('26.1', '26.1.1', '26.1.2', '26.2', '26.3')
+// 26.1 and 26.2 are older still: GLFW, the old key names and a texture package of their own.
+def unobfB = upTo('26.1', '26.1.1', '26.1.2', '26.2')
+// 26.1 to 26.1.2 have not split the game's "Gui" into "Gui" and "Hud" yet and keep the open screen on the game itself.
+def unobfC = upTo('26.1', '26.1.1', '26.1.2')
+apply plugin: (unobf ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap')
 
 version = project.mod_version
 base.archivesName = "dklauncher-mc${project.minecraft_version}"
 
 // The source is written for 1.21.11. Older versions use other names for a few things, so the
 // build renames them in a copy. Each one was checked against that version's game files.
-def upTo = { String... versions -> versions.contains(project.minecraft_version) }
 // 1.20 to 1.20.6 draw like 1.21 does, but many names differ again.
 def v119 = upTo('1.19', '1.19.1', '1.19.2', '1.19.3', '1.19.4')
 def v120 = v119 || upTo('1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4', '1.20.5', '1.20.6')
@@ -21,10 +34,10 @@ def poseDraw = upTo('1.21.2', '1.21.3', '1.21.4', '1.21.5')
 def oldDraw = flatDraw || poseDraw
 // Before 1.21.9 mouse input and key categories were different; src/oldInput fills the gap.
 def oldInput = oldDraw || upTo('1.21.6', '1.21.7', '1.21.8')
-def olderNames = oldInput || upTo('1.21.9', '1.21.10')
+def olderNames = oldInput || upTo('1.21.9', '1.21.10') || unobf
 
 // The game before 1.20.5 runs on Java 17, so the mod must be built for it too.
-def javaRelease = (v119 || upTo('1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4')) ? 17 : 21
+def javaRelease = unobf ? 25 : (v119 || upTo('1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4')) ? 17 : 21
 
 def renames = [
     'net.minecraft.util.Util': 'net.minecraft.Util',
@@ -210,16 +223,149 @@ if (upTo('1.20')) {
     renames += ['protected void renderWidget(GuiGraphics graphics': 'public void renderWidget(GuiGraphics graphics']
 }
 
+if (unobf) {
+    // 26.x is not an older version: the source is written for 1.21.11, which already has the newer names,
+    // so none of the lists above apply. Minecraft moved from "render" to "extract" for drawing, dropped
+    // GLFW for SDL, and moved a lot of things; each line below was checked against the 26.x game files.
+    renames = [
+        // The developer self-test skips the mod that is not in the 26.x build.
+        'Hud.setOn(HudModules.byId("timechanger"), true);': '',
+        'check("Time Changer fixes the time", client.level.getDayTime() % 24000L == 6000L);': '',
+        'Hud.setOn(HudModules.byId("timechanger"), false);': '',
+        'GuiGraphics': 'GuiGraphicsExtractor',
+        // Screens and widgets no longer get the mouse and the frame time as arguments; they ask the
+        // drawing object for them. These lines keep our own code as it is.
+        'public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {':
+            'public void extractRenderState(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY(); float delta = graphics.partialTicks();',
+        'public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {':
+            'public void extractBackground(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY(); float delta = graphics.partialTicks();',
+        'super.render(graphics, mouseX, mouseY, delta);': 'super.extractRenderState(graphics);',
+        '.drawString(': '.text(',
+        '.renderItem(': '.item(',
+        // The open screen and the loading overlay moved from Minecraft to its "gui".
+        'api.client.screen.v1': 'api.client.SCREENPACKAGE.v1',
+        'client.screen': 'client.gui.screen()',
+        'api.client.SCREENPACKAGE.v1': 'api.client.screen.v1',
+        'Minecraft.getInstance().screen': 'Minecraft.getInstance().gui.screen()',
+        'client.setScreen(': 'client.setScreenAndShow(',
+        'Minecraft.getInstance().setScreen(': 'Minecraft.getInstance().setScreenAndShow(',
+        'this.minecraft.setScreen(': 'this.minecraft.setScreenAndShow(',
+        'client.getOverlay()': 'client.gui.overlay()',
+        'net.minecraft.util.Mth.clamp(': 'Math.clamp(',
+        'keybinding.v1': 'keymapping.v1',
+        'KeyBindingHelper.registerKeyBinding(': 'KeyMappingHelper.registerKeyMapping(',
+        'KeyBindingHelper': 'KeyMappingHelper',
+        // The game moved from GLFW to SDL: key codes are SDL's, with new names.
+        'org.lwjgl.glfw.GLFW.GLFW_KEY_': 'com.mojang.blaze3d.platform.InputConstants.KEY_',
+        'GLFW.GLFW_KEY_RIGHT_SHIFT': 'InputConstants.KEY_RSHIFT',
+        'GLFW.GLFW_KEY_': 'InputConstants.KEY_',
+        'import org.lwjgl.glfw.GLFW;': 'import com.mojang.blaze3d.platform.InputConstants;',
+        'InputConstants.Type.KEYSYM': 'InputConstants.Type.KEYBOARD',
+        // Other things that moved.
+        'client.options.hideGui': 'client.gui.hud.isHidden()',
+        'Screens.getButtons(screen)': 'Screens.getWidgets(screen)',
+        'AbstractButton original && original.visible': 'AbstractButton original',
+        'original.visible = false;': 'original.setVisible(false);',
+        'widget.visible = false;': 'widget.setVisible(false);',
+        'field.render(graphics, mouseX, mouseY, 0.0F);': 'field.extractRenderState(graphics);',
+        'held.nonEmptyStream().toList()': 'held.nonEmptyItemCopyStream().toList()',
+        'client.level.getDayTime()': 'client.level.getDefaultClockTime()',
+        // The game draws the panorama in other ways now, so our picture is drawn straight away.
+        'this.renderPanorama(graphics, delta);': 'dk.launcher.mod.ui.Backdrop.draw(graphics);',
+        '@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)':
+            '@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true, require = 0)',
+        '@Inject(method = "render", at = @At("HEAD"), cancellable = true)': '@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)',
+        'dklauncher$render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {':
+            'dklauncher$render(GuiGraphicsExtractor graphics, CallbackInfo info) { int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY(); float delta = graphics.partialTicks();',
+        '@Inject(method = "render", at = @At("TAIL"))': '@Inject(method = "extractRenderState", at = @At("TAIL"))',
+        'dklauncher$draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {':
+            'dklauncher$draw(GuiGraphicsExtractor graphics, CallbackInfo info) {',
+        // Three mods are not in the 26.x build: Small Items and Shield (the hand drawing was rebuilt) and
+        // Time Changer (the world clock was rebuilt).
+        'list.add(new TimeChangerModule());': '',
+        'list.add(new RenderModule("smallitems", "Small Items"': 'if (false) list.add(new RenderModule("smallitems", "Small Items"',
+        'list.add(new RenderModule("shield", "Shield"': 'if (false) list.add(new RenderModule("shield", "Shield"',
+        // The files written for 26.x already have the new name, and the first line above would double it.
+        'Items.LIGHTNING_ROD,': 'Items.LIGHTNING_ROD.weathering().pick(net.minecraft.world.level.block.WeatheringCopper.WeatherState.UNAFFECTED),',
+        'client.getMainRenderTarget()': 'client.gameRenderer.mainRenderTarget()',
+        'case 130 -> client.createWorldOpenFlows().createFreshLevel("dk-selftest",': 'case 130 -> dk.launcher.mod.compat.World26.create(client); /*',
+        'new WorldOptions(1L, false, false), WorldPresets::createFlatWorldDimensions, new TitleScreen());': '*/',
+        // On 26.x an item's data is not ready on the title screen yet, and drawing one then would crash.
+        'graphics.item(new ItemStack(card.icon()), 0, 0);':
+            'try { graphics.item(new ItemStack(card.icon()), 0, 0); } catch (RuntimeException notReady) { }',
+        // With SDL the mouse buttons are numbered from 1 (left 1, right 3), not from 0.
+        'event.button() != 0': 'event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT',
+        'if (button == 0) {': 'if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {',
+        '} else if (button == 1) {': '} else if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {',
+        'new MouseButtonInfo(0, 0)': 'new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)',
+        // Widgets only count a click when the game's last input was the mouse; a test click has to say so.
+        'click(client, left + 40, y + 86);': 'client.setLastInputType(net.minecraft.client.InputType.MOUSE); click(client, left + 40, y + 86);',
+        // Hooks whose target method was renamed or got other arguments.
+        'dklauncher$noShake(PoseStack pose, float partialTick, CallbackInfo info)':
+            'dklauncher$noShake(net.minecraft.client.renderer.state.level.CameraRenderState state, PoseStack pose, CallbackInfo info)',
+        '@Inject(method = "renderPingIcon"': '@Inject(method = "extractPingIcon"',
+        '@ModifyArgs(method = "setup",': '@ModifyArgs(method = "alignWithEntity",',
+        // The files written for 26.x already have the new name, and the first line above would double it.
+        'GuiGraphicsExtractorExtractor': 'GuiGraphicsExtractor',
+    ]
+    if (unobfA) {
+        // 26.1 to 26.3: screens and widgets keep the mouse and frame time as arguments.
+        if (unobfB) {
+            // 26.1 and 26.2 still use GLFW key names and their own texture package.
+            renames['InputConstants.Type.KEYSYM'] = 'InputConstants.Type.KEYSYM'
+            renames['com.mojang.renderpearl.api.textures.FilterMode'] = 'com.mojang.blaze3d.textures.FilterMode'
+            renames['new OptionsScreen(this, this.minecraft.options)'] = 'new OptionsScreen(this, this.minecraft.options, false)'
+        }
+        if (unobfC) {
+            renames['client.screen'] = 'client.screen'
+            renames['Minecraft.getInstance().screen'] = 'Minecraft.getInstance().screen'
+            renames['client.getOverlay()'] = 'client.getOverlay()'
+            renames['client.options.hideGui'] = 'client.options.hideGui'
+            renames['client.gui.hud.isHidden()'] = 'client.options.hideGui'
+            renames['Items.LIGHTNING_ROD,'] = 'Items.LIGHTNING_ROD,'
+            renames['client.getMainRenderTarget()'] = 'client.getMainRenderTarget()'
+            renames['net.minecraft.client.gui.Hud.class'] = 'net.minecraft.client.gui.Gui.class'
+            renames['"submitFire"'] = '"renderFire"'
+            renames['SubmitNodeCollector'] = 'MultiBufferSource'
+        }
+        renames['AbstractButton original && original.visible'] = 'AbstractButton original && original.visible'
+        renames['original.visible = false;'] = 'original.visible = false;'
+        renames['widget.visible = false;'] = 'widget.visible = false;'
+        renames['public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {'] =
+            'public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {'
+        renames['public void renderBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {'] =
+            'public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {'
+        renames['super.render(graphics, mouseX, mouseY, delta);'] = 'super.extractRenderState(graphics, mouseX, mouseY, delta);'
+        renames['field.render(graphics, mouseX, mouseY, 0.0F);'] = 'field.extractRenderState(graphics, mouseX, mouseY, 0.0F);'
+        renames['dklauncher$render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {'] =
+            'dklauncher$render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {'
+        renames['dklauncher$draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {'] =
+            'dklauncher$draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {'
+    }
+}
+
 if (olderNames) {
     def ported = layout.buildDirectory.dir("ported/${project.minecraft_version}")
     tasks.register('portSources', Sync) {
         inputs.property 'minecraft', project.minecraft_version
         inputs.property 'renames', renames.toString()
         from('src/main/java') {
-            if (oldDraw) exclude 'dk/launcher/mod/ui/Gfx.java'
+            if (oldDraw || unobf) exclude 'dk/launcher/mod/ui/Gfx.java'
+            if (unobf) {
+                exclude 'dk/launcher/mod/mixin/GuiMixin.java', 'dk/launcher/mod/mixin/ScreenEffectRendererMixin.java',
+                        'dk/launcher/mod/mixin/ItemInHandRendererMixin.java', 'dk/launcher/mod/ui/DkButton.java',
+                        'dk/launcher/mod/ui/LoadingLogo.java', 'dk/launcher/mod/hud/TimeChangerModule.java'
+                if (!unobfB) exclude 'dk/launcher/mod/ui/NativeIcon.java'
+            }
             if (v1204) exclude 'dk/launcher/mod/hud/ShulkerContents.java'
         }
         if (v1204) from 'src/legacyItems/java'
+        if (unobf) from('src/unobf/java') {
+            if (unobfB) exclude 'dk/launcher/mod/ui/NativeIcon.java'
+            if (unobfA) exclude 'dk/launcher/mod/ui/Gfx.java', 'dk/launcher/mod/ui/DkButton.java', 'dk/launcher/mod/ui/LoadingLogo.java',
+                    'dk/launcher/mod/mixin/GuiMixin.java'
+        }
+        if (unobfA) from 'src/unobfA/java'
         if (oldInput) from 'src/oldInput/java'
         if (oldDraw) from('src/oldDraw/java') {
             if (v119) exclude '**/OldRenderScreen.java'
@@ -239,7 +385,7 @@ if (olderNames) {
         into ported
         filteringCharset = 'UTF-8'
         filter { String line ->
-            def result = line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
+            def result = unobf ? line : line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
             renames.each { from, to -> result = result.replace(from, to) }
             if (v1192) {
                 result = result.replaceAll(/(?<![.\w])getX\(\)/, 'this.x').replaceAll(/(?<![.\w])getY\(\)/, 'this.y')
@@ -257,10 +403,12 @@ if (olderNames) {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // With no obfuscation there are no mappings and nothing to remap, so mods are plain dependencies.
+    if (!unobf) mappings loom.officialMojangMappings()
+    def mod = unobf ? 'implementation' : 'modImplementation'
+    add(mod, "net.fabricmc:fabric-loader:${project.loader_version}")
     // Fabric API loads the pictures inside a mod; the launcher always installs it.
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    add(mod, "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 }
 
 processResources {
@@ -271,6 +419,7 @@ processResources {
     filesMatching(['fabric.mod.json', 'dklauncher.mixins.json']) {
         expand 'version': project.version, 'minecraft': project.minecraft_version, 'java': javaRelease,
                'chatMixin': (v1192 ? ', "ChatMixin"' : ''),
+               'handMixin': (unobf ? '' : ', "ItemInHandRendererMixin"'),
                // Fabric API went by the name "fabric" in 1.19 and 1.19.1.
                'fabricApi': (upTo('1.19', '1.19.1') ? 'fabric' : 'fabric-api')
     }

@@ -16,7 +16,8 @@ import { listVersions } from './install/versions';
 import { findOfficialLauncher, isLauncherRunning, LAUNCHER_DOWNLOAD_PAGE } from './install/officialLauncher';
 import { prepareInstance } from './install/play';
 import { fabricVersionId } from './install/profile';
-import { spawnMinecraft } from './launch/runner';
+import { ensureJavaRuntime, fallbackComponent, ownJavaFor, runtimePlatform } from './launch/javaRuntime';
+import { loadMergedVersion, spawnMinecraft } from './launch/runner';
 import { checkForUpdates, installUpdate, updateStatus } from './updater';
 import { stopProcess, type Game, type WatchedInstance } from './runningGame';
 import type { Platform } from './launch/versionJson';
@@ -462,9 +463,6 @@ export function registerIpc(
         }
         const nameProblem = usernameError(playerName);
         if (nameProblem) return { ok: false, error: nameProblem };
-        if (!stored.settings.javaPath) {
-          return { ok: false, error: 'Choose javaw.exe under Settings > Java before launching in offline mode.' };
-        }
       }
 
       const mcDir = minecraftDir();
@@ -493,10 +491,23 @@ export function registerIpc(
         throw err;
       }
 
+      // Which Java this Minecraft version needs, and whether the Java you chose fits it.
+      let base: ReturnType<typeof loadMergedVersion> | undefined;
+      try {
+        base = loadMergedVersion(mcDir, instance.version);
+      } catch {
+        base = undefined;
+      }
+      const own = await ownJavaFor(stored.settings.javaPath, base?.javaMajorVersion);
+      if (own.note) {
+        log('info', own.note);
+        if (!event.sender.isDestroyed()) event.sender.send('play:progress', own.note);
+      }
+
       const report = await prepareInstance({
         fetcher: fetch,
         mcDir,
-        settings: stored.settings,
+        settings: { ...stored.settings, javaPath: own.path },
         instance,
         allIds: stored.instances.map((i) => i.id),
         game: {
@@ -516,14 +527,30 @@ export function registerIpc(
         },
       });
 
-      const directLaunch = offline && !dryRun && Boolean(playerName) && Boolean(stored.settings.javaPath);
+      const directLaunch = offline && !dryRun && Boolean(playerName);
 
-      if (directLaunch && playerName && stored.settings.javaPath) {
+      if (directLaunch && playerName) {
+        // Your own Java if it is the one this version needs; otherwise the Java Mojang provides for it.
+        let javaPath = own.path;
+        if (!javaPath) {
+          const platformKey = runtimePlatform(arch());
+          if (!platformKey) return { ok: false, error: 'This PC cannot download Java automatically. Choose javaw.exe under Settings > Java.' };
+          javaPath = await ensureJavaRuntime({
+            fetcher: fetch,
+            runtimeDir: join(app.getPath('userData'), 'runtime'),
+            component: base?.javaComponent ?? fallbackComponent(base?.javaMajorVersion),
+            platform: platformKey,
+            concurrency: stored.settings.downloads,
+            onProgress: (message) => {
+              if (!event.sender.isDestroyed()) event.sender.send('play:progress', message);
+            },
+          });
+        }
         const os = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'osx' : 'linux';
         const platform: Platform = { os, arch: arch(), osVersion: release() };
         const child = await spawnMinecraft({
           fetcher: fetch,
-          javaPath: stored.settings.javaPath,
+          javaPath,
           rootDir: mcDir,
           gameDir: instanceDir,
           nativesDir,

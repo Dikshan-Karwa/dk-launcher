@@ -18,13 +18,14 @@ This is an early build (0.1.x). Expect rough edges, and tell us what you find on
 - **Mods.** Installs performance mods from [Modrinth](https://modrinth.com) when you press Play,
   checked against their published hashes. Third-party mods are downloaded, never bundled; only our
   own mod ships inside the launcher.
-- **Our in-game mod** (`mod/`, Fabric, Minecraft 1.19 to 1.21.11): a title screen, a mod menu
-  (Right Shift), a HUD editor, and 47 switchable mods such as FPS, Coordinates, Keystrokes, Zoom,
-  Freelook, Waypoints and Quick Messages. Every mod has its own switch because some servers do not
-  allow some of them.
+- **Our in-game mod** (`mod/`, Fabric, Minecraft 1.19 to 26.4.1): a title screen, a mod menu
+  (Right Shift), a HUD editor, and 47 switchable mods (44 on 26.x) such as FPS, Coordinates,
+  Keystrokes, Zoom, Freelook, Waypoints and Quick Messages. Every mod has its own switch because
+  some servers do not allow some of them.
 - **Discord status** (optional), tray icon, start with Windows, parallel downloads, and automatic
   updates of the launcher itself.
-- **Game files** come only from Mojang's own servers.
+- **Game files** come only from Mojang's own servers. So does Java, when the game is started
+  directly and you have not chosen a Java that fits the version.
 
 ## How playing works
 
@@ -42,11 +43,13 @@ and served from `https://dk-launcher-download.dk-launcher-skins.workers.dev/` (t
 
 ## Build it yourself
 
-You need Windows, Node.js 24 and Git. For the mod you also need Java 21.
+You need Windows, Node.js 24 and Git. For the mod you also need Java 21, or Java 25 for
+Minecraft 26.x and for building every version at once.
 
 ```powershell
 cd launcher
 npm install
+node node_modules/electron/install.js   # fetches Electron's program files
 npm run dev        # run with live reload
 npm test           # unit tests
 npm run typecheck
@@ -56,6 +59,7 @@ npm run dist       # builds the Windows installer into launcher/release/
 
 The mod is built with Gradle in `mod/`: `.\gradlew build` for the default version, or
 `mod\build-all.ps1` for every supported version (it writes the jars into `launcher/resources/mods`).
+If your own Gradle settings pin an older Java, set `DK_JDK25` to your Java 25 folder first.
 `runClient -Pselftest` runs a self-test in the developer game.
 
 Steps for publishing a release are in [`docs/release.md`](docs/release.md). What the launcher
