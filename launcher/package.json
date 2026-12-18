@@ -1,7 +1,7 @@
 {
   "name": "dk-launcher",
   "productName": "DK Launcher",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A launcher for Minecraft: Java Edition. Not an official Minecraft product.",
   "private": true,
   "main": "./out/main/index.js",
