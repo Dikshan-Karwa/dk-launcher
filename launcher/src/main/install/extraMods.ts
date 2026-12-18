@@ -3,7 +3,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { InstanceMods } from '../../common/api';
 import { readJson, writeAtomic, type Fetch } from './files';
-import { installMods, resolveMods, type Resolved } from './mods';
+import { planMods, type Plan } from './fit';
+import { installMods, resolveMods } from './mods';
 
 const EXTRAS = 'dk-extra-mods.json';
 const OWN_JAR = 'dklauncher.jar';
@@ -32,8 +33,8 @@ export function listMods(instanceDir: string, included: string[]): InstanceMods 
   return { installed: readExtraMods(instanceDir), included, other };
 }
 
-async function apply(fetcher: Fetch, instanceDir: string, resolved: Resolved, extras: ExtraMod[], parallel?: number): Promise<void> {
-  await installMods(fetcher, instanceDir, resolved.files, () => {}, parallel);
+async function apply(fetcher: Fetch, instanceDir: string, plan: Plan, extras: ExtraMod[], parallel?: number): Promise<void> {
+  await installMods(fetcher, instanceDir, plan.files, () => {}, parallel, plan.bytes);
   writeAtomic(join(instanceDir, EXTRAS), JSON.stringify(extras, null, 2));
 }
 
@@ -47,9 +48,9 @@ export async function addMod(
 ): Promise<InstanceMods> {
   const before = readExtraMods(instanceDir).filter((other) => other.id !== mod.id);
   const extras = [...before, mod];
-  const resolved = await resolveMods(fetcher, [...included, ...extras.map((m) => m.id)], minecraft);
+  const resolved = await planMods(fetcher, instanceDir, [...included, ...extras.map((m) => m.id)], minecraft, parallel);
   if (resolved.skipped.includes(mod.id)) {
-    throw new Error(`${mod.title}, or something it needs, has no build for Minecraft ${minecraft}.`);
+    throw new Error(`${mod.title}, or something it needs, has no build that works on Minecraft ${minecraft}.`);
   }
   const already = await resolveMods(fetcher, [...included, ...before.map((m) => m.id)], minecraft);
   const known = new Set(already.clashes.map((pair) => pair.join()));
@@ -68,7 +69,7 @@ export async function removeMod(
   parallel?: number,
 ): Promise<InstanceMods> {
   const extras = readExtraMods(instanceDir).filter((mod) => mod.id !== id);
-  const resolved = await resolveMods(fetcher, [...included, ...extras.map((m) => m.id)], minecraft);
+  const resolved = await planMods(fetcher, instanceDir, [...included, ...extras.map((m) => m.id)], minecraft, parallel);
   await apply(fetcher, instanceDir, resolved, extras, parallel);
   return listMods(instanceDir, included);
 }

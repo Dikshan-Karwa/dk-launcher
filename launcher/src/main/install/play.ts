@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import type { Instance, PlayReport, Settings, SkinModel } from '../../common/api';
 import { writeAtomic, type Fetch } from './files';
 import { readExtraMods } from './extraMods';
-import { installMods, resolveMods } from './mods';
+import { planMods } from './fit';
+import { installMods } from './mods';
 import { applyPreset } from './presets';
 import { fabricVersionId, hasLauncherProfiles, installFabricVersion, writeProfiles } from './profile';
 import { setUpSkin } from './skinSetup';
@@ -53,10 +54,10 @@ export async function prepareInstance(input: PlayInput): Promise<PlayReport> {
     const wanted = Array.from(new Set([...game.mods, ...extras.map((mod) => mod.id)]));
     const install = async () => {
       progress('Checking for mod updates...');
-      const resolved = await resolveMods(fetcher, wanted, version, settings.downloads);
+      const resolved = await planMods(fetcher, instanceDir, wanted, version, settings.downloads);
       mkdirSync(modsDir, { recursive: true });
       await installMods(fetcher, instanceDir, resolved.files,
-        (done, total) => progress(`Downloading mods: ${done} of ${total}...`), settings.downloads);
+        (done, total) => progress(`Downloading mods: ${done} of ${total}...`), settings.downloads, resolved.bytes);
       modCount = resolved.files.length;
       skipped.push(...resolved.skipped.map((id) => extras.find((mod) => mod.id === id)?.title ?? id));
     };
@@ -107,8 +108,9 @@ export async function prepareInstance(input: PlayInput): Promise<PlayReport> {
   const supported = fabric && !skipped.includes(SKIN_MOD);
   // Skip skin setup completely when no skin file exists.
   const ready = hasSkin && supported && !!playerName;
-  if (hasSkin && supported) {
-    progress('Setting up your skin...');
+  // Without a skin of their own, a player still sees the skins and capes of others.
+  if (supported && (hasSkin || input.serviceUrl)) {
+    progress('Setting up skins and capes...');
     const own = ready ? { file: input.skinFile, model: input.skinModel, playerName: playerName! } : null;
     setUpSkin(instanceDir, own, input.serviceUrl);
   }

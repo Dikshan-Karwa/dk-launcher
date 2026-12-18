@@ -17,16 +17,18 @@ Logs are not uploaded anywhere.
 - Your email address, only if you add and confirm one.
 - The link to your skin on Mojang's texture server, and whether it has thin arms. We do not
   store the image.
+- Which cape you chose, if any.
 - Hashed sign-in tokens and one-time codes.
 - Scrambled (hashed) network addresses, to limit repeated wrong tries.
 - A scrambled (hashed) ID of your computer, made from the Windows machine ID, to allow at most
   3 accounts per computer.
 
-Deleting your account removes your username, email, skin link and sessions.
+Deleting your account removes your username, email, skin link, cape choice and sessions.
 Server request logs are kept by Cloudflare under its own terms.
 
 ## Skin sites asked by the skin mod
-In game, CustomSkinLoader looks up the names of players you see. After our own sources it asks
+In game, CustomSkinLoader looks up the names of players you see. In Fabric instances it asks our
+server about each of those names, to show skins and capes, even if you have no account. It also asks
 its default sites, including Mojang, LittleSkin, BlessingSkin, Ely.by, TLauncher, GlitchlessGames,
 MinecraftCapes, OptiFine and CloakPlus. Some of these use unencrypted connections.
 

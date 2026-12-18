@@ -72,14 +72,15 @@
       <li>A scrambled form of your password that cannot be turned back into it.</li>
       <li>Your email address, only if you add and confirm one.</li>
       <li>The link to your skin on Mojang's texture server, and whether it has thin arms. We do not store the image.</li>
+      <li>Which cape you chose, if any.</li>
       <li>Hashed sign-in tokens and one-time codes.</li>
       <li>Scrambled (hashed) network addresses, to limit repeated wrong tries.</li>
       <li>A scrambled (hashed) ID of your computer, made from the Windows machine ID, to allow at most 3 accounts per computer.</li>
     </ul>
-    <p>Deleting your account removes your username, email, skin link and sessions. Server request logs are kept by Cloudflare under its own terms.</p>
+    <p>Deleting your account removes your username, email, skin link, cape choice and sessions. Server request logs are kept by Cloudflare under its own terms.</p>
 
     <h2>Skin sites asked by the skin mod</h2>
-    <p>In game, CustomSkinLoader looks up the names of players you see. After our own sources it asks its default sites, including Mojang, LittleSkin, BlessingSkin, Ely.by, TLauncher, GlitchlessGames, MinecraftCapes, OptiFine and CloakPlus. Some of these use unencrypted connections.</p>
+    <p>In game, CustomSkinLoader looks up the names of players you see. In Fabric instances it asks our server about each of those names, to show skins and capes, even if you have no account. It also asks its default sites, including Mojang, LittleSkin, BlessingSkin, Ely.by, TLauncher, GlitchlessGames, MinecraftCapes, OptiFine and CloakPlus. Some of these use unencrypted connections.</p>
 
     <h2>Other services the launcher contacts</h2>
     <ul>

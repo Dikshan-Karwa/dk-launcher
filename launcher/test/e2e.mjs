@@ -137,6 +137,8 @@ try {
   await pickFile(app, gameDir);
   await page.getByRole('button', { name: 'Change folder' }).click();
   await page.getByText(gameDir).waitFor();
+  // This checks the official-launcher route, which Offline mode (on for new players) skips.
+  await page.evaluate(() => window.launcher.setOfflineMode(false));
   await nav(page, 'Home');
   await page.getByRole('button', { name: /PLAY/ }).click();
   await page.getByText('Ready to play').waitFor({ timeout: 240_000 });
@@ -175,6 +177,36 @@ try {
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByText('None yet.').waitFor({ timeout: 120_000 });
   assert.ok(!apple(), 'the mod was removed');
+
+  // A shader brings Iris with it; Remove takes the shader and leaves Iris in the mods list.
+  const installed = () => page.getByRole('button', { name: 'Installed' }).first().waitFor({ timeout: 180_000 });
+  const instanceFiles = (folder) => {
+    const path = join(profiles[0].gameDir, folder);
+    return existsSync(path) ? readdirSync(path) : [];
+  };
+  for (const [tab, search, folder] of [
+    ['Shaders', 'shaders', 'shaderpacks'],
+    ['Resource packs', 'resource packs', 'resourcepacks'],
+  ]) {
+    await page.getByRole('radio', { name: tab }).click();
+    await page.getByRole('heading', { name: `Popular ${search}` }).waitFor();
+    await page.getByRole('button', { name: 'Install', exact: true }).first().click({ timeout: 60_000 });
+    await installed();
+    assert.equal(instanceFiles(folder).length, 1, `one file in ${folder}`);
+    await shot(page, folder);
+    if (folder === 'shaderpacks') assert.ok(instanceFiles('mods').some((f) => /^iris/i.test(f)), 'Iris came with the shader');
+    await page.getByRole('button', { name: 'Remove', exact: true }).click();
+    await page.getByText('None yet.').waitFor();
+    assert.equal(instanceFiles(folder).length, 0, `${folder} is empty again`);
+  }
+  // Vanilla instances get resource packs only.
+  await page.getByRole('button', { name: 'Back' }).click();
+  await card('Plain').getByRole('button', { name: 'Packs' }).click();
+  await page.getByRole('heading', { name: 'Packs: Plain' }).waitFor();
+  await page.getByRole('heading', { name: 'Popular resource packs' }).waitFor();
+  assert.equal(await page.getByRole('radio', { name: 'Shaders' }).count(), 0, 'no shaders on Vanilla');
+  await page.getByRole('button', { name: 'Install', exact: true }).first().waitFor({ timeout: 60_000 });
+  await shot(page, 'packs-vanilla');
 
   // Everything chosen above must still be there after a restart.
   await app.close();

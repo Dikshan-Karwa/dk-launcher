@@ -1,7 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { CAPE_PNG } from '../../../../../shared/capes';
+import { CAPES, type Cape } from '../../../../../shared/cosmetics';
 import type { ScreenProps } from '../screen';
 import { SkinPreview } from '../SkinPreview';
 import { Button, Choice, Page, Panel } from '../ui';
+
+const capeUrl = (cape: Cape) => (cape === 'none' ? undefined : `data:image/png;base64,${CAPE_PNG[cape]}`);
+const CAPE_NAMES: Record<Cape, string> = { none: 'None', lightning: 'Lightning', sunset: 'Sunset', night: 'Night' };
+
+/** The outside of a cape: the 10x16 pixels at (1, 1) of its 64x32 texture, drawn large. */
+function CapeSwatch({ cape }: { cape: Cape }) {
+  const url = capeUrl(cape);
+  return (
+    <span aria-hidden="true" className="block h-16 w-10 rounded bg-white/10"
+      style={url ? { backgroundImage: `url(${url})`, backgroundSize: '256px 128px', backgroundPosition: '-4px -4px', imageRendering: 'pixelated' } : undefined} />
+  );
+}
 
 export function Skins({ state, run, go, account, runAccount, uploadSkin }: ScreenProps) {
   const [sending, setSending] = useState(false);
@@ -23,10 +37,10 @@ export function Skins({ state, run, go, account, runAccount, uploadSkin }: Scree
   };
   return (
     <Page title="Skins">
-      <div className="flex h-full gap-3">
-        <div className="relative grid w-[360px] flex-none place-items-center overflow-hidden rounded-2xl border border-line bg-[radial-gradient(circle_at_50%_40%,#2f2450,#12131b_75%)]">
+      <div className="flex min-h-full items-start gap-3">
+        <div className="sticky top-0 grid h-[480px] w-[360px] flex-none place-items-center overflow-hidden rounded-2xl border border-line bg-[radial-gradient(circle_at_50%_40%,#2f2450,#12131b_75%)]">
           {skin ? (
-            <SkinPreview skin={skin} width={340} height={440} />
+            <SkinPreview skin={skin} cape={capeUrl(account.cape)} width={340} height={440} />
           ) : (
             <p className="px-8 text-center text-sm text-muted">No skin chosen yet. Pick a PNG to see it here in 3D.</p>
           )}
@@ -53,6 +67,25 @@ export function Skins({ state, run, go, account, runAccount, uploadSkin }: Scree
               <Button type="submit">Save name</Button>
               {state.settings.playerName === name.trim() && name && <span className="text-xs text-accent">Saved</span>}
             </form>
+          </Panel>
+          <Panel title="Cape">
+            <p className="mb-3 text-sm text-muted">
+              {account.username
+                ? 'DK Launcher players see it on you in Fabric instances, under your account name.'
+                : 'Capes come with a skin account.'}
+            </p>
+            <div role="radiogroup" aria-label="Cape" className="flex gap-2">
+              {CAPES.map((cape) => (
+                <button key={cape} type="button" role="radio" aria-checked={account.cape === cape} disabled={!account.username}
+                  onClick={() => void runAccount({ type: 'setCape', cape })}
+                  className={`lift flex flex-col items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                    account.cape === cape ? 'border-accent bg-accent/15' : 'border-line bg-white/5'
+                  }`}>
+                  <CapeSwatch cape={cape} />
+                  {CAPE_NAMES[cape]}
+                </button>
+              ))}
+            </div>
           </Panel>
           <Panel title="Show it to others">
             {!account.username ? (

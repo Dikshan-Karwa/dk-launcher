@@ -1,5 +1,5 @@
 /**
- * Puts the chosen skin where CustomSkinLoader reads it, at the top of its list.
+ * Puts the chosen skin where CustomSkinLoader reads it, and our server for everyone's skins and capes, at the top of its list.
  * (Its own LocalSkin entry comes after Mojang's, so ours has to be first.)
  */
 import { existsSync, readFileSync, rmSync } from 'node:fs';
@@ -15,6 +15,7 @@ interface Entry {
   type: 'Legacy';
   checkPNG: false;
   skin: string;
+  cape?: string;
   model: string;
 }
 
@@ -36,7 +37,10 @@ export function setUpSkin(
     });
   }
   if (serviceUrl) {
-    entries.push({ name: SERVICE, type: 'Legacy', checkPNG: false, skin: `${serviceUrl}/skins/{USERNAME}.png`, model: 'auto' });
+    entries.push({
+      name: SERVICE, type: 'Legacy', checkPNG: false,
+      skin: `${serviceUrl}/skins/{USERNAME}.png`, cape: `${serviceUrl}/capes/{USERNAME}.png`, model: 'auto',
+    });
   }
 
   if (existsSync(configFile)) {

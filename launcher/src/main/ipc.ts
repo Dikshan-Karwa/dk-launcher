@@ -5,13 +5,14 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, shell, type IpcMainInvo
 import gameConfig from '../../../game.config.json';
 import { checkSkinPng, MAX_SKIN_BYTES } from '../../../shared/skin';
 import { usernameError } from '../../../shared/username';
-import type { AccountAction, AccountReply, AppInfo, AppState, Instance, InstanceMods, ModHit, PlayResult, Result, Skin, VersionList } from '../common/api';
+import type { AccountAction, AccountReply, AppInfo, AppState, Instance, InstanceMods, InstancePacks, ModHit, PackKind, PlayResult, Result, Skin, VersionList } from '../common/api';
 import * as skinAccount from './account';
 import { startDiscordStatus } from './discord';
 import { createGameMonitor } from './games';
-import { addMod, listMods, removeMod } from './install/extraMods';
+import { addMod, listMods, readExtraMods, removeMod } from './install/extraMods';
 import { readGameLog } from './install/gameLog';
 import { searchMods } from './install/mods';
+import { addPack, IRIS, listPacks, removePack, searchPacks } from './install/packs';
 import { listVersions } from './install/versions';
 import { findOfficialLauncher, isLauncherRunning, LAUNCHER_DOWNLOAD_PAGE } from './install/officialLauncher';
 import { prepareInstance } from './install/play';
@@ -376,10 +377,15 @@ export function registerIpc(
   });
 
   // Mods are changed one at a time, and never while Play is writing the same folder.
-  const withMods = async <T>(id: unknown, work: (instance: Instance, dir: string) => Promise<T> | T, writes = false): Promise<Result<T>> => {
+  const withMods = async <T>(
+    id: unknown,
+    work: (instance: Instance, dir: string) => Promise<T> | T,
+    writes = false,
+    needsFabric = true,
+  ): Promise<Result<T>> => {
     const instance = find(id);
     if (!instance) return { ok: false, error: 'That instance no longer exists.' };
-    if (instance.loader !== 'fabric') return { ok: false, error: 'Mods need a Fabric instance.' };
+    if (needsFabric && instance.loader !== 'fabric') return { ok: false, error: 'Mods and shaders need a Fabric instance.' };
     if (writes && playing) return { ok: false, error: 'Wait for the current download to finish.' };
     if (writes) playing = true;
     try {
@@ -403,6 +409,27 @@ export function registerIpc(
       addMod(fetch, dir, includedMods(instance), instance.version, { id: modId(mod), title: text(title).slice(0, 80) || text(mod) }, stored.settings.downloads), true));
   handle('mods:remove', (_e, id, mod) =>
     withMods<InstanceMods>(id, (instance, dir) => removeMod(fetch, dir, includedMods(instance), instance.version, modId(mod), stored.settings.downloads), true));
+
+
+  // Resource packs work on any instance; shaders run through a Fabric mod.
+  const packKind = (value: unknown): PackKind => (value === 'shader' ? 'shader' : 'resourcepack');
+  const withPacks = <T>(id: unknown, kind: unknown, work: (instance: Instance, dir: string) => Promise<T> | T, writes = false) =>
+    withMods<T>(id, work, writes, packKind(kind) === 'shader');
+  handle('packs:list', (_e, id, kind) => withPacks<InstancePacks>(id, kind, (_i, dir) => listPacks(dir, packKind(kind))));
+  handle('packs:search', (_e, id, kind, query) =>
+    withPacks<ModHit[]>(id, kind, (instance) => searchPacks(fetch, packKind(kind), text(query).slice(0, 80), instance.version)));
+  handle('packs:install', (_e, id, kind, pack, title) =>
+    withPacks<InstancePacks>(id, kind, async (instance, dir) => {
+      // Iris goes in first: without it a shader would do nothing. A copy added by hand counts too.
+      const hasIris = () => readExtraMods(dir).some((mod) => mod.id === IRIS.id)
+        || listMods(dir, []).other.some((name) => /^iris/i.test(name));
+      if (packKind(kind) === 'shader' && !hasIris()) {
+        await addMod(fetch, dir, includedMods(instance), instance.version, IRIS, stored.settings.downloads);
+      }
+      return addPack(fetch, dir, packKind(kind), instance.version, { id: modId(pack), title: text(title).slice(0, 80) || text(pack) });
+    }, true));
+  handle('packs:remove', (_e, id, kind, pack) =>
+    withPacks<InstancePacks>(id, kind, (_i, dir) => removePack(dir, packKind(kind), modId(pack)), true));
 
   handle('skin:choose', async (event) => {
     const file = await pick(event, {

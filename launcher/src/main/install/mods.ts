@@ -4,8 +4,8 @@ import { basename, join } from 'node:path';
 import type { ModHit } from '../../common/api';
 import { inParallel, readJson, request, sha512, writeAtomic, type Fetch } from './files';
 
-const API = 'https://api.modrinth.com/v2';
-const DOWNLOADS = 'https://cdn.modrinth.com/';
+export const API = 'https://api.modrinth.com/v2';
+export const DOWNLOADS = 'https://cdn.modrinth.com/';
 const MANIFEST = 'dk-mods.json';
 
 interface Version {
@@ -18,6 +18,9 @@ interface Version {
 }
 
 export interface ModFile {
+  /** The Modrinth project, and the name the mod was asked for by. */
+  project: string;
+  mod: string;
   url: string;
   filename: string;
   sha512: string;
@@ -38,12 +41,23 @@ function toFile(version: Version, mod: string): ModFile {
   if (basename(file.filename) !== file.filename || !/^[^\\/:*?"<>|]+\.jar$/.test(file.filename)) {
     throw new Error(`${mod} has an unsafe file name.`);
   }
-  return { url: file.url, filename: file.filename, sha512: file.hashes.sha512 };
+  return { project: version.project_id, mod, url: file.url, filename: file.filename, sha512: file.hashes.sha512 };
+}
+
+const forFabric = (minecraft: string) =>
+  `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([minecraft]))}`;
+
+/** Every build of one mod for this version: releases first, newest first. */
+export async function modBuilds(fetcher: Fetch, project: string, mod: string, minecraft: string): Promise<ModFile[]> {
+  const response = await request(fetcher, `${API}/project/${encodeURIComponent(project)}/version?${forFabric(minecraft)}`);
+  const versions = (await response.json()) as Version[];
+  const ordered = [...versions.filter((v) => v.version_type === 'release'), ...versions.filter((v) => v.version_type !== 'release')];
+  return ordered.map((version) => toFile(version, mod));
 }
 
 /** The newest matching release of each mod, plus everything it requires. */
 export async function resolveMods(fetcher: Fetch, mods: string[], minecraft: string, parallel = 6): Promise<Resolved> {
-  const query = `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([minecraft]))}`;
+  const query = forFabric(minecraft);
   const looked = new Map<string, Version | null>();
   const newest = async (mod: string) => {
     let version = looked.get(mod);
@@ -113,8 +127,13 @@ export async function resolveMods(fetcher: Fetch, mods: string[], minecraft: str
 }
 
 /** Fabric mods for this version that a player's computer can use. */
-export async function searchMods(fetcher: Fetch, query: string, minecraft: string): Promise<ModHit[]> {
+export function searchMods(fetcher: Fetch, query: string, minecraft: string): Promise<ModHit[]> {
   const facets = [['project_type:mod'], ['categories:fabric'], [`versions:${minecraft}`], ['client_side:required', 'client_side:optional']];
+  return searchProjects(fetcher, facets, query);
+}
+
+/** Modrinth's search, the most downloaded first when nothing was typed. */
+export async function searchProjects(fetcher: Fetch, facets: string[][], query: string): Promise<ModHit[]> {
   const params = new URLSearchParams({
     query, facets: JSON.stringify(facets), limit: '20', index: query ? 'relevance' : 'downloads',
   });
@@ -137,6 +156,8 @@ export async function installMods(
   /** Called for files that really are being downloaded. */
   progress: (done: number, total: number) => void,
   parallel = 6,
+  /** Files already fetched, by checksum. */
+  have = new Map<string, Uint8Array>(),
 ): Promise<void> {
   const modsDir = join(instanceDir, 'mods');
   const manifest = join(instanceDir, MANIFEST);
@@ -151,7 +172,7 @@ export async function installMods(
   let done = 0;
   if (missing.length) progress(done, missing.length);
   await inParallel(missing, parallel, async (file) => {
-    const bytes = new Uint8Array(await (await request(fetcher, file.url)).arrayBuffer());
+    const bytes = have.get(file.sha512) ?? new Uint8Array(await (await request(fetcher, file.url)).arrayBuffer());
     if (sha512(bytes) !== file.sha512) throw new Error(`${file.filename} did not match its checksum, so it was not installed.`);
     writeAtomic(join(modsDir, file.filename), bytes);
     progress(++done, missing.length);

@@ -3,7 +3,7 @@ import { SkinViewer } from 'skinview3d';
 import type { Skin } from '../../common/api';
 
 /** The player's skin in 3D. It only redraws when something changes, so it costs nothing while idle. */
-export function SkinPreview({ skin, width, height }: { skin: Skin; width: number; height: number }) {
+export function SkinPreview({ skin, cape, width, height }: { skin: Skin; cape?: string; width: number; height: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -16,11 +16,13 @@ export function SkinPreview({ skin, width, height }: { skin: Skin; width: number
       return;
     }
     viewer.controls.enableZoom = false;
-    viewer.playerObject.rotation.y = 0.45;
+    // A cape is on the back, so turn the player round when there is one.
+    viewer.playerObject.rotation.y = cape ? Math.PI - 0.55 : 0.45;
     const draw = () => viewer.render();
     viewer.controls.addEventListener('change', draw);
     void viewer
       .loadSkin(skin.dataUrl, { model: skin.model === 'slim' ? 'slim' : 'default' })
+      .then(() => (cape ? viewer.loadCape(cape) : undefined))
       .then(() => {
         if (!viewer.disposed) draw();
       })
@@ -29,7 +31,7 @@ export function SkinPreview({ skin, width, height }: { skin: Skin; width: number
       viewer.controls.removeEventListener('change', draw);
       viewer.dispose();
     };
-  }, [skin.dataUrl, skin.model, width, height]);
+  }, [skin.dataUrl, skin.model, cape, width, height]);
 
   return <canvas ref={canvas} aria-label="Skin preview, drag to turn" className="cursor-grab active:cursor-grabbing" />;
 }

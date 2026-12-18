@@ -29,7 +29,7 @@ export function App() {
   const [error, setError] = useState<{ title: string; message: string } | null>(null);
   const [notice, setNotice] = useState<{ title: string; message: string; action?: { label: string; run: () => void } } | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
-  const [account, setAccount] = useState<AccountStatus>({ configured: false, username: null, email: null, pendingEmail: null, skinUrl: null });
+  const [account, setAccount] = useState<AccountStatus>({ configured: false, username: null, email: null, pendingEmail: null, skinUrl: null, cape: 'none' });
 
   const crashed = useCallback((cause: unknown) => {
     const message = cause instanceof Error ? cause.message : String(cause);

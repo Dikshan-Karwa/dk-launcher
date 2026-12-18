@@ -105,8 +105,28 @@ describe('prepareInstance offline mode', () => {
     const localEntry = JSON.parse(readFileSync(join(skinConfigDir, 'ExtraList', 'dklauncher-1.json'), 'utf8'));
     const serviceEntry = JSON.parse(readFileSync(join(skinConfigDir, 'ExtraList', 'dklauncher-2.json'), 'utf8'));
     expect(localEntry).toMatchObject({ name: 'DKLauncher', skin: 'LocalSkin/skins/{USERNAME}.png' });
-    expect(serviceEntry).toMatchObject({ name: 'DKService', skin: 'https://example.invalid/skins/{USERNAME}.png' });
+    expect(serviceEntry).toMatchObject({
+      name: 'DKService', skin: 'https://example.invalid/skins/{USERNAME}.png', cape: 'https://example.invalid/capes/{USERNAME}.png',
+    });
     expect(readFileSync(join(skinConfigDir, 'LocalSkin', 'skins', 'DK_Tester.png'))).toEqual(readFileSync(skinFile));
+  });
+
+  it('asks our server about others even when the player has no skin of their own', async () => {
+    const { mcDir, gameDir, instance, settings, game, skinFile, ownModJar } = createFixture();
+    const versionId = fabricVersionId(game.minecraftVersion, game.fabricLoaderVersion);
+    mkdirSync(join(gameDir, 'instances', instance.id, 'mods'), { recursive: true });
+    mkdirSync(join(mcDir, 'versions', versionId), { recursive: true });
+    writeFileSync(join(mcDir, 'versions', versionId, `${versionId}.json`), JSON.stringify({ id: versionId }), 'utf8');
+
+    const report = await prepareInstance({
+      fetcher: offlineFetch, mcDir, settings, instance, allIds: [instance.id], game, skinFile, skinModel: 'classic',
+      serviceUrl: 'https://example.invalid', accountName: null, ownModJar, offline: true, progress: () => {},
+    });
+
+    expect(report.skin).toBe('none');
+    const extra = join(gameDir, 'instances', instance.id, 'CustomSkinLoader', 'ExtraList');
+    expect(JSON.parse(readFileSync(join(extra, 'dklauncher-1.json'), 'utf8'))).toMatchObject({ name: 'DKService' });
+    expect(existsSync(join(extra, 'dklauncher-2.json'))).toBe(false);
   });
 
   it('throws a clear error when the instance mods folder is missing offline', async () => {

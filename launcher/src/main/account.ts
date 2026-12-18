@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { app, safeStorage } from 'electron';
 import { argon2id } from 'hash-wasm';
 import gameConfig from '../../../game.config.json';
+import { isCape } from '../../../shared/cosmetics';
 import { usernameError } from '../../../shared/username';
 import type { AccountAction, AccountReply, AccountStatus, SkinModel } from '../common/api';
 import { writeAtomic } from './install/files';
@@ -120,12 +121,12 @@ async function proof(password: string): Promise<string> {
 export async function status(): Promise<AccountStatus> {
   const configured = !!serviceUrl();
   const me = session();
-  const signedOut: AccountStatus = { configured, username: null, email: null, pendingEmail: null, skinUrl: null };
+  const signedOut: AccountStatus = { configured, username: null, email: null, pendingEmail: null, skinUrl: null, cape: 'none' };
   if (!configured || !me) return signedOut;
   try {
-    const data = await call<{ username: string; email: string | null; pendingEmail?: string | null; skin: { url: string } | null }>(
+    const data = await call<{ username: string; email: string | null; pendingEmail?: string | null; skin: { url: string } | null; cape?: string }>(
       '/account', { method: 'GET' });
-    return { configured, username: data.username, email: data.email, pendingEmail: data.pendingEmail ?? null, skinUrl: data.skin?.url ?? null };
+    return { configured, username: data.username, email: data.email, pendingEmail: data.pendingEmail ?? null, skinUrl: data.skin?.url ?? null, cape: isCape(data.cape) ? data.cape : 'none' };
   } catch {
     // Offline: still show who is signed in. A rejected session was already removed.
     return session() ? { ...signedOut, username: me.username } : signedOut;
@@ -209,6 +210,10 @@ export async function act(action: AccountAction): Promise<AccountReply> {
     case 'removeSkin':
       await call('/skin/remove');
       message = 'Your shared skin was removed.';
+      break;
+    case 'setCape':
+      if (!isCape(action.cape)) throw new Error('There is no such cape.');
+      await call('/cape', { body: { cape: action.cape } });
       break;
     default:
       throw new Error('Unknown action.');

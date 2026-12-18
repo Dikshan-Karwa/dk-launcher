@@ -1,7 +1,8 @@
 /** Types shared by the main process, the preload bridge and the screens. */
+import type { Cape } from '../../../shared/cosmetics';
 import type { SkinModel } from '../../../shared/skin';
 
-export type { SkinModel };
+export type { Cape, SkinModel };
 export type Theme = 'sunset' | 'night';
 /** How a Fabric instance is set up. 'nomods' is Fabric with nothing added to it. */
 export type Preset = 'balanced' | 'maxfps' | 'nomods';
@@ -51,6 +52,15 @@ export interface InstanceMods {
   /** Mods DK Launcher adds to every Fabric instance, where the version has them. */
   included: string[];
   /** Files put in the mods folder by hand. The launcher leaves these alone. */
+  other: string[];
+}
+
+export type PackKind = 'resourcepack' | 'shader';
+
+export interface InstancePacks {
+  /** Packs installed from the launcher. */
+  installed: { id: string; title: string }[];
+  /** Files put in the folder by hand. The launcher leaves these alone. */
   other: string[];
 }
 
@@ -127,6 +137,7 @@ export interface AccountStatus {
   /** An address waiting for its emailed code. It is not saved until the code is typed. */
   pendingEmail: string | null;
   skinUrl: string | null;
+  cape: Cape;
 }
 
 export type AccountAction =
@@ -141,7 +152,8 @@ export type AccountAction =
   | { type: 'deleteAccount'; password: string }
   | { type: 'requestReset'; username: string }
   | { type: 'resetWithCode'; username: string; code: string; newPassword: string }
-  | { type: 'removeSkin' };
+  | { type: 'removeSkin' }
+  | { type: 'setCape'; cape: Cape };
 
 export interface AccountReply {
   status: AccountStatus;
@@ -189,6 +201,10 @@ export interface LauncherApi {
   searchMods(id: string, query: string): Promise<Result<ModHit[]>>;
   installMod(id: string, modId: string, title: string): Promise<Result<InstanceMods>>;
   removeMod(id: string, modId: string): Promise<Result<InstanceMods>>;
+  listPacks(id: string, kind: PackKind): Promise<Result<InstancePacks>>;
+  searchPacks(id: string, kind: PackKind, query: string): Promise<Result<ModHit[]>>;
+  installPack(id: string, kind: PackKind, packId: string, title: string): Promise<Result<InstancePacks>>;
+  removePack(id: string, kind: PackKind, packId: string): Promise<Result<InstancePacks>>;
   renameInstance(id: string, name: string): Promise<Result>;
   deleteInstance(id: string): Promise<Result>;
   selectInstance(id: string): Promise<Result>;

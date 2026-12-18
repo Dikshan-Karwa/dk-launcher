@@ -68,7 +68,7 @@ function Card({ instance, index, settingsRam, maxRam, selected, run, openMods }:
               <Button kind={selected ? 'plain' : 'primary'} disabled={selected} onClick={() => run(() => window.launcher.selectInstance(instance.id))}>
                 {selected ? 'Selected' : 'Select'}
               </Button>
-              {instance.loader === 'fabric' && <Button onClick={openMods}>Mods</Button>}
+              <Button onClick={openMods}>{instance.loader === 'fabric' ? 'Mods' : 'Packs'}</Button>
               <Button onClick={() => setMode(mode === 'memory' ? 'view' : 'memory')}>{mode === 'memory' ? 'Done' : 'Memory'}</Button>
               <Button onClick={() => { setName(instance.name); setMode(mode === 'rename' ? 'view' : 'rename'); }}>
                 {mode === 'rename' ? 'Cancel' : 'Rename'}
