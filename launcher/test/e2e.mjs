@@ -38,7 +38,7 @@ async function start() {
   const page = await app.firstWindow();
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
   page.on('pageerror', (e) => problems.push(e.message));
-  await page.getByRole('button', { name: /PLAY/ }).waitFor();
+  await page.getByRole('button', { name: /PLAY|CREATE INSTANCE/ }).waitFor();
   return { app, page };
 }
 const shot = async (page, name) => {
@@ -62,7 +62,22 @@ try {
   await shot(page, 'home-night');
 
 
+  // A new player has no instance until they make one.
+  await page.getByRole('button', { name: /CREATE INSTANCE/ }).click();
+  await page.getByText('No instances yet.').waitFor();
+  await nav(page, 'Performance');
+  await page.getByText('You have no instance yet.').waitFor();
   await nav(page, 'Instances');
+  await page.getByLabel('Name for a new instance').fill('Survival');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await page.getByRole('heading', { name: 'Survival' }).waitFor();
+  // The only instance can be deleted too, and made again.
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('button', { name: 'Yes, delete' }).click();
+  await page.getByText('No instances yet.').waitFor();
+  await page.getByLabel('Name for a new instance').fill('Survival');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await page.getByRole('heading', { name: 'Survival' }).waitFor();
   await page.getByLabel('Name for a new instance').fill('survival');
   await page.getByRole('button', { name: 'Create' }).click();
   await page.getByText('That name is already used.').waitFor();

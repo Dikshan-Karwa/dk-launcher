@@ -1,16 +1,23 @@
+import type { Instance } from '../../../common/api';
 import { modeName } from '../modes';
 import type { ScreenProps } from '../screen';
 import { Button, Page, Panel } from '../ui';
 
 export function Performance({ info, state, go }: ScreenProps) {
-  const selected = state.instances.find((i) => i.id === state.selectedInstanceId) ?? state.instances[0];
+  const selected: Instance | undefined = state.instances.find((i) => i.id === state.selectedInstanceId) ?? state.instances[0];
   return (
     <Page title="Performance">
       <Panel title="How this instance is set up" className="mb-3">
         <p className="mb-3 text-sm text-muted">
-          <b className="text-white">{selected.name}</b> uses{' '}
-          <b className="text-white">{selected.loader === 'fabric' ? modeName(selected.preset) : 'Vanilla'}</b>. The mode is chosen
-          when an instance is created.
+          {selected ? (
+            <>
+              <b className="text-white">{selected.name}</b> uses{' '}
+              <b className="text-white">{selected.loader === 'fabric' ? modeName(selected.preset) : 'Vanilla'}</b>. The mode is
+              chosen when an instance is created.
+            </>
+          ) : (
+            'You have no instance yet. The mode is chosen when you create one.'
+          )}
         </p>
         <Button onClick={() => go('instances')}>Create an instance</Button>
       </Panel>

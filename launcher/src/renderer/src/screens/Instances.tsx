@@ -7,13 +7,12 @@ import { Button, Choice, Page, versionRange } from '../ui';
 
 const field = 'w-full rounded-xl border border-line bg-black/30 px-3 py-2 text-sm';
 
-function Card({ instance, index, settingsRam, maxRam, selected, only, run, openMods }: {
+function Card({ instance, index, settingsRam, maxRam, selected, run, openMods }: {
   instance: Instance;
   index: number;
   settingsRam: number;
   maxRam: number;
   selected: boolean;
-  only: boolean;
   run: ScreenProps['run'];
   openMods: () => void;
 }) {
@@ -75,7 +74,7 @@ function Card({ instance, index, settingsRam, maxRam, selected, only, run, openM
                 {mode === 'rename' ? 'Cancel' : 'Rename'}
               </Button>
               <Button onClick={() => void window.launcher.openInstanceFolder(instance.id)}>Open folder</Button>
-              <Button disabled={only} onClick={() => setMode('delete')}>Delete</Button>
+              <Button onClick={() => setMode('delete')}>Delete</Button>
             </>
           )}
         </div>
@@ -177,10 +176,13 @@ export function Instances({ info, state, run, openMods }: ScreenProps & { openMo
           {problem ?? `At least 2 GB is always left for Windows. DK's in-game menu is on ${versionRange(info.modVersions)}.`}
         </p>
       </form>
+      {state.instances.length === 0 && (
+        <p className="text-sm text-muted">No instances yet. Type a name above and press Create.</p>
+      )}
       <div className="grid grid-cols-3 gap-3">
         {state.instances.map((instance, index) => (
           <Card key={instance.id} instance={instance} index={index} settingsRam={state.settings.ramMb} maxRam={info.maxRamMb}
-            selected={instance.id === state.selectedInstanceId} only={state.instances.length === 1} run={run}
+            selected={instance.id === state.selectedInstanceId} run={run}
             openMods={() => openMods(instance.id)} />
         ))}
       </div>

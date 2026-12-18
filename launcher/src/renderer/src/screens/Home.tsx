@@ -3,7 +3,7 @@ import { SkinPreview } from '../SkinPreview';
 import { StopButton } from '../StopButton';
 import { modeName } from '../modes';
 import { Choice, Icon } from '../ui';
-import type { RunningGame } from '../../../common/api';
+import type { Instance, RunningGame } from '../../../common/api';
 import type { ScreenProps } from '../screen';
 
 function Tile({ art, position, tag, title, text, onClick }: {
@@ -31,19 +31,20 @@ export function Home({ info, state, run, go, play, account, games, stop }: Scree
   games: RunningGame[];
   stop: (instanceId: string, force: boolean) => void;
 }) {
-  const selected = state.instances.find((i) => i.id === state.selectedInstanceId) ?? state.instances[0];
-  const presetName = selected.loader === 'fabric' ? modeName(selected.preset) : 'Vanilla';
-  const fabric = selected.loader === 'fabric';
-  const game = games.find((running) => running.instanceId === selected.id);
+  // Undefined until the player has created an instance.
+  const selected: Instance | undefined = state.instances.find((i) => i.id === state.selectedInstanceId) ?? state.instances[0];
+  const presetName = selected?.loader === 'fabric' ? modeName(selected.preset) : 'Vanilla';
+  const fabric = selected?.loader === 'fabric';
+  const game = games.find((running) => running.instanceId === selected?.id);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="drag flex h-12 items-center gap-2 pr-36">
         {state.instances.slice(0, 3).map((instance) => (
           <button key={instance.id} type="button" onClick={() => run(() => window.launcher.selectInstance(instance.id))}
-            aria-pressed={instance.id === selected.id}
+            aria-pressed={instance.id === selected?.id}
             className={`lift max-w-40 truncate rounded-xl border bg-white/5 px-3.5 py-2 text-[13px] font-semibold ${
-              instance.id === selected.id ? 'border-accent' : 'border-line'
+              instance.id === selected?.id ? 'border-accent' : 'border-line'
             }`}>
             {instance.name}
           </button>
@@ -68,7 +69,12 @@ export function Home({ info, state, run, go, play, account, games, stop }: Scree
         <div className="scene art-night group-hover:scale-[1.03]" style={{ backgroundPosition: '50% 45%' }} />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-bg/85" />
         <div className="absolute inset-x-0 bottom-6 flex justify-center">
-          {game ? (
+          {!selected ? (
+            <button type="button" onClick={() => go('instances')} className="play flex h-20 w-80 flex-col items-center justify-center rounded-2xl">
+              <span className="text-2xl font-black leading-tight tracking-[2px]">CREATE INSTANCE</span>
+              <span className="text-xs font-bold opacity-75">Then you can play</span>
+            </button>
+          ) : game ? (
             <StopButton key={game.since} since={game.since} name={selected.name} onStop={(force) => stop(selected.id, force)} />
           ) : (
             <button type="button" onClick={play} className="play flex h-20 w-80 flex-col items-center justify-center rounded-2xl">
@@ -80,9 +86,9 @@ export function Home({ info, state, run, go, play, account, games, stop }: Scree
       </div>
 
       <div className="flex h-48 flex-none gap-3">
-        <Tile art="art-night" position="8% 70%" tag="PERFORMANCE" title={`${presetName} mode`}
+        <Tile art="art-night" position="8% 70%" tag="PERFORMANCE" title={selected ? `${presetName} mode` : 'Modes'}
           text="Chosen when you create it" onClick={() => go('performance')} />
-        <Tile art="art-sunset" position="92% 30%" tag="MODS" title={fabric ? 'Add more mods' : 'Vanilla: no mods'}
+        <Tile art="art-sunset" position="92% 30%" tag="MODS" title={!selected || fabric ? 'Add more mods' : 'Vanilla: no mods'}
           text={fabric ? 'One-click from Modrinth' : 'Create a Fabric instance'} onClick={() => go('instances')} />
         <Tile art="art-night" position="90% 45%" tag="SKINS" title="Skin studio"
           text="Pick and preview a skin" onClick={() => go('skins')} />

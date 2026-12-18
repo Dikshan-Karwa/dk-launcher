@@ -358,9 +358,8 @@ export function registerIpc(
   });
   handle('instance:delete', (_e, id) => {
     if (!find(id)) return fail('That instance no longer exists.');
-    if (stored.instances.length === 1) return fail('Keep at least one instance.');
     stored.instances = stored.instances.filter((i) => i.id !== id);
-    if (stored.selectedInstanceId === id) stored.selectedInstanceId = stored.instances[0].id;
+    if (stored.selectedInstanceId === id) stored.selectedInstanceId = stored.instances[0]?.id ?? '';
     return commit();
   });
   handle('instance:select', (_e, id) => {
@@ -446,6 +445,7 @@ export function registerIpc(
     if (playing) return { ok: false, code: 'busy', error: 'Play is already getting things ready.' };
     playing = true;
     try {
+      if (stored.instances.length === 0) return { ok: false, error: 'Create an instance first.' };
       const offline = stored.settings.offlineMode;
       const dryRun = testEnv('DK_NO_LAUNCH') === '1';
       const launcher = offline || dryRun ? null : await findOfficialLauncher();

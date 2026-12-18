@@ -36,6 +36,16 @@ describe('instance names', () => {
   });
 });
 
+describe('instances', () => {
+  it('makes none for a new player, and keeps an empty list empty', () => {
+    expect(defaultState(machine).instances).toEqual([]);
+    expect(defaultState(machine).selectedInstanceId).toBe('');
+    const emptied = sanitizeState({ instances: [], selectedInstanceId: 'gone' }, machine);
+    expect(emptied.instances).toEqual([]);
+    expect(emptied.selectedInstanceId).toBe('');
+  });
+});
+
 describe('sanitizeState offlineMode', () => {
   it('defaults offlineMode to false and coerces truthy/falsy values', () => {
     expect(defaultState(machine).settings.offlineMode).toBe(false);

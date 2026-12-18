@@ -57,7 +57,6 @@ export function newInstance(name: string, options: NewInstanceOptions, preset: P
 }
 
 export function defaultState(machine: Machine): StoredState {
-  const first = newInstance('Survival', { loader: 'fabric', version: machine.minecraftVersion, ramMb: null });
   return {
     settings: {
       theme: 'sunset',
@@ -72,8 +71,9 @@ export function defaultState(machine: Machine): StoredState {
       downloads: DEFAULT_DOWNLOADS,
       hideWhilePlaying: false,
     },
-    instances: [first],
-    selectedInstanceId: first.id,
+    // Nothing is made for you: the player creates their own instances.
+    instances: [],
+    selectedInstanceId: '',
     skinModel: 'classic',
   };
 }
@@ -105,8 +105,7 @@ export function sanitizeState(raw: unknown, machine: Machine): StoredState {
       ramMb: typeof i.ramMb === 'number' ? clampRam(i.ramMb, machine.totalRamMb) : null,
     });
   }
-  const list = instances.length ? instances : base.instances;
-  const selected = list.find((i) => i.id === data.selectedInstanceId) ?? list[0];
+  const selected = instances.find((i) => i.id === data.selectedInstanceId) ?? instances[0];
 
   return {
     settings: {
@@ -122,8 +121,8 @@ export function sanitizeState(raw: unknown, machine: Machine): StoredState {
       downloads: clampDownloads(settings.downloads),
       hideWhilePlaying: settings.hideWhilePlaying === true,
     },
-    instances: list,
-    selectedInstanceId: selected.id,
+    instances,
+    selectedInstanceId: selected?.id ?? '',
     skinModel: isSkinModel(data.skinModel) ? data.skinModel : 'classic',
   };
 }
