@@ -163,6 +163,13 @@ public final class HudModules {
                 new Setting.Slider("lower", "Lower by", 0, 40, 5, "%", 15)));
         list.add(new RenderModule("nametags", "Nametags", Items.PLAYER_HEAD, Category.VISUAL));
         list.add(new RenderModule("shulker", "Shulker Preview", Items.SHULKER_BOX, Category.VISUAL));
+        list.add(new RenderModule("blockoverlay", "Block Overlay", Items.GLASS, Category.VISUAL,
+                new Setting.Choice("colour", "Colour", 1, BlockOutline.NAMES),
+                new Setting.Slider("opacity", "Opacity", 20, 100, 10, "%", 80)));
+        list.add(new RenderModule("motionblur", "Motion Blur", Items.PHANTOM_MEMBRANE, Category.VISUAL,
+                new Setting.Slider("strength", "Strength", 10, 90, 10, "%", 50)));
+        list.add(new RenderModule("colorsaturation", "Color Saturation", Items.PAINTING, Category.VISUAL,
+                new Setting.Slider("amount", "Amount", 0, 200, 10, "%", 130)));
         list.add(new ParticlesModule());
         list.add(new HitboxesModule());
         list.add(new TimeChangerModule());

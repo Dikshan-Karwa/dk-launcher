@@ -20,6 +20,8 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import dk.launcher.mod.hud.AutoGgModule;
+import dk.launcher.mod.hud.BlockOutline;
+import dk.launcher.mod.ui.PostFx;
 import dk.launcher.mod.hud.Freelook;
 import dk.launcher.mod.hud.HitboxesModule;
 import dk.launcher.mod.hud.Tooltips;
@@ -47,6 +49,7 @@ public final class SelfTest {
     private static int menuTicks;
     private static int worldTicks;
     private static int baseFov;
+    private static int framesBefore;
 
     private SelfTest() {
     }
@@ -205,6 +208,39 @@ public final class SelfTest {
                 check("Waypoints add and remove", added && Waypoints.here(client).isEmpty());
                 Hud.setOn(HudModules.byId("crosshair"), true);
                 Hud.setOn(HudModules.byId("damage"), true);
+            }
+            case 170 -> {
+                // Look down, so there is a block to outline and grass to take the colour from.
+                client.player.setXRot(70.0F);
+                Hud.setOn(HudModules.byId("blockoverlay"), true);
+            }
+            case 180 -> {
+                check("Block Overlay recolours the outline", BlockOutline.recoloured > 0);
+                save("outline.png");
+            }
+            case 182 -> {
+                Hud.put(HudModules.byId("colorsaturation"), "amount", 0);
+                Hud.setOn(HudModules.byId("colorsaturation"), true);
+            }
+            case 188 -> {
+                check("Color Saturation at 0 makes the world grey (" + PostFx.sample[0] + " " + PostFx.sample[1] + " " + PostFx.sample[2]
+                        + ", error " + PostFx.error + ")", PostFx.drawn > 0 && PostFx.error == 0
+                        && Math.abs(PostFx.sample[0] - PostFx.sample[1]) < 3 && Math.abs(PostFx.sample[1] - PostFx.sample[2]) < 3);
+                save("grey.png");
+            }
+            case 190 -> {
+                framesBefore = PostFx.drawn;
+                Hud.put(HudModules.byId("colorsaturation"), "amount", 130);
+                Hud.setOn(HudModules.byId("motionblur"), true);
+            }
+            case 193 -> client.player.setYRot(client.player.getYRot() + 40.0F);
+            case 194 -> save("blur.png");
+            case 197 -> {
+                check("Motion Blur draws without an error", PostFx.drawn > framesBefore && PostFx.error == 0);
+                Hud.setOn(HudModules.byId("motionblur"), false);
+                Hud.setOn(HudModules.byId("colorsaturation"), false);
+                Hud.setOn(HudModules.byId("blockoverlay"), false);
+                client.player.setXRot(0.0F);
             }
             case 200 -> save("world.png");
             case 210 -> KeyMapping.click(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_SHIFT));

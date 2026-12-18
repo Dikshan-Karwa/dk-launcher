@@ -2,6 +2,6 @@
   "required": true,
   "package": "dk.launcher.mod.mixin",
   "compatibilityLevel": "JAVA_${java}",
-  "client": ["BossHealthOverlayMixin", "CameraMixin", "ClientPacketListenerMixin", "EntityMixin", "GameRendererMixin", "GuiMixin"${handMixin}, "LivingEntityRendererMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "OptionInstanceAccessor", "PlayerTabOverlayMixin", "ScreenEffectRendererMixin", "ScreenMixin", "TitleScreenMixin"${chatMixin}],
+  "client": ["BossHealthOverlayMixin", "CameraMixin", "ClientPacketListenerMixin", "EntityMixin", "GameRendererMixin", "GuiMixin"${handMixin}, "LevelRendererMixin", "LivingEntityRendererMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "OptionInstanceAccessor", "PlayerTabOverlayMixin", "ScreenEffectRendererMixin", "ScreenMixin", "TitleScreenMixin"${chatMixin}],
   "injectors": { "defaultRequire": 1 }
 }

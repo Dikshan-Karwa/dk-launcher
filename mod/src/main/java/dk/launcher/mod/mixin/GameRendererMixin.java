@@ -8,9 +8,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Remove Hurt Shake: the camera no longer tilts when you take damage. */
+/** Remove Hurt Shake, and the picture effects applied once the world is drawn. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void dklauncher$effects(CallbackInfo info) {
+        dk.launcher.mod.ui.PostFx.apply();
+    }
+
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
     private void dklauncher$noShake(PoseStack pose, float partialTick, CallbackInfo info) {
         if (Hud.active("hurtshake")) {

@@ -280,6 +280,7 @@ if (unobf) {
         '@Inject(method = "render", at = @At("TAIL"))': '@Inject(method = "extractRenderState", at = @At("TAIL"))',
         'dklauncher$draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo info) {':
             'dklauncher$draw(GuiGraphicsExtractor graphics, CallbackInfo info) {',
+        // 26.2 and newer hand the block outline to a collector instead of drawing it at once.
         // Three mods are not in the 26.x build: Small Items and Shield (the hand drawing was rebuilt) and
         // Time Changer (the world clock was rebuilt).
         'list.add(new TimeChangerModule());': '',
@@ -308,6 +309,9 @@ if (unobf) {
         // The files written for 26.x already have the new name, and the first line above would double it.
         'GuiGraphicsExtractorExtractor': 'GuiGraphicsExtractor',
     ]
+    if (!unobfC) {
+        renames['method = "renderHitOutline"'] = 'method = "submitHitOutline"'
+    }
     if (unobfA) {
         // 26.1 to 26.3: screens and widgets keep the mouse and frame time as arguments.
         if (unobfB) {
@@ -358,7 +362,11 @@ if (olderNames) {
                 if (!unobfB) exclude 'dk/launcher/mod/ui/NativeIcon.java'
             }
             if (v1204) exclude 'dk/launcher/mod/hud/ShulkerContents.java'
+            if (unobf || flatDraw || upTo('1.21.2', '1.21.3', '1.21.4')) exclude 'dk/launcher/mod/compat/MainTarget.java'
+            if (flatDraw) exclude 'dk/launcher/mod/mixin/LevelRendererMixin.java'
         }
+        if (flatDraw || upTo('1.21.2', '1.21.3', '1.21.4')) from 'src/oldTarget/java'
+        if (flatDraw) from 'src/oldOutline/java'
         if (v1204) from 'src/legacyItems/java'
         if (unobf) from('src/unobf/java') {
             if (unobfB) exclude 'dk/launcher/mod/ui/NativeIcon.java'

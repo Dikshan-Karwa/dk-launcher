@@ -1,7 +1,7 @@
 # DK Launcher
 
 A launcher for **Minecraft: Java Edition** on Windows. Separate instances, one-click Fabric mods
-from Modrinth, performance presets, and our own in-game mod with 47 switchable mods.
+from Modrinth, performance presets, and our own in-game mod with 50 switchable mods.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 
@@ -19,7 +19,7 @@ This is an early build (0.1.x). Expect rough edges, and tell us what you find on
   checked against their published hashes. Third-party mods are downloaded, never bundled; only our
   own mod ships inside the launcher.
 - **Our in-game mod** (`mod/`, Fabric, Minecraft 1.19 to 26.4.1): a title screen, a mod menu
-  (Right Shift), a HUD editor, and 47 switchable mods (44 on 26.x) such as FPS, Coordinates,
+  (Right Shift), a HUD editor, and 50 switchable mods (47 on 26.x) such as FPS, Coordinates,
   Keystrokes, Zoom, Freelook, Waypoints and Quick Messages. Every mod has its own switch because
   some servers do not allow some of them.
 - **Discord status** (optional), tray icon, start with Windows, parallel downloads, and automatic
